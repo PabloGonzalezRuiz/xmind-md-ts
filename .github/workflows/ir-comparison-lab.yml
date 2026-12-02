@@ -95,6 +95,9 @@ jobs:
       - name: Validate candidate style schema
         run: python research/ir-comparison/convergence/check_styles.py
 
+      - name: Audit style property equivalence
+        run: node research/ir-comparison/convergence/test-equivalence.mjs
+
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -109,5 +112,6 @@ jobs:
             convergence-topology-results.json
             convergence-content-results.json
             convergence-style-results.json
+            convergence-equivalence-results.json
             '*.xmind'
           if-no-files-found: warn
