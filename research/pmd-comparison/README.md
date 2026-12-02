@@ -8,6 +8,7 @@ Esta entrega no requiere modificar AstroXmind ni XMind. Permite inspeccionar el 
 - [Entrada PMD de ejemplo](preview.pmd.md).
 - [Resultado JSON de referencia generado por el motor](preview.expected.json).
 - El laboratorio comprueba automáticamente que la salida coincide con ese resultado y que los 22 casos de aceptación producen el veredicto esperado (incluido P18).
+- [Laboratorio remoto verificado](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46918408296) y [CI Ubuntu/Windows](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46918407872), revisión `428200d`.
 
 | Nodo | ID | Padre | Contenido que debe aparecer en la proyección |
 |---|---|---|---|
