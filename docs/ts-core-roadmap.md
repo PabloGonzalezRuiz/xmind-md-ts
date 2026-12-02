@@ -6,7 +6,7 @@ Fecha: 2026-12-02. Orden explícitamente establecido por el usuario. TypeScript 
 | TS-CORE-01 | Integrar conocimiento XMind | Copia íntegra, procedencia, índice, contratos y continuidad sincronizados | Completada (transferencia y verificación documental) |
 | TS-CORE-02 | Reparar CI TypeScript | Confirmar logs, corregir alcance mínimo, CI Ubuntu/Windows, build, distribución y preflight verificables | Completada (CI y empaquetado verificados) |
 | TS-CORE-03 | Inventariar funcionalidades transferibles de AstroXmind | Ubicación, responsable, pruebas, límites y matriz CV; proteger TreeTable, editores e identidad; completar G0.4–G0.6 | Completada (inventario y responsabilidades documentados) |
-| TS-CORE-04 | Incorporar parser PMD Python | Contraste gramática PMD 1.0, IR 1.1 Python vs TS IR 1.0, migración versionada y fixtures; compatibilidad existente | Pendiente |
+| TS-CORE-04 | Incorporar parser PMD Python | Comparación prioritaria de capacidades IR independientes; contrato de convergencia, gramática PMD, migración versionada y fixtures; compatibilidad existente | Pendiente |
 | TS-CORE-05 | Separar CLI del núcleo | API pública versionada, núcleo portable, adaptadores Node/navegador; CLI mantiene contrato | Pendiente |
 | TS-CORE-06 | Códec nativo XMind | Lector/escritor ZIP/JSON seguro, preservación opaca, identidad, recursos, Matrix primero; G0.7 y MATRIX-01; no pérdida silenciosa | Pendiente |
 | TS-CORE-07 | Unificar pruebas de conformidad | Fixtures sintéticos públicos, pruebas CV/ID/RT, Matrix round-trip Desktop, seguridad, regresiones | Pendiente |
@@ -15,6 +15,10 @@ Fecha: 2026-12-02. Orden explícitamente establecido por el usuario. TypeScript 
 | TS-CORE-10 | Publicación oficial y distribución npm | Release y paquete tras aceptación funcional y seguridad | Pendiente |
 
 Las pruebas acompañan cada fase, no se aplazan todas a 07. Resolver incompatibilidad Node 22/24 y TS 5.8/6 mediante pruebas aisladas. Por decisión del usuario, auditoría final y actualización de dependencias aplazadas a 09; mantener protecciones mínimas durante desarrollo y no procesar entradas no confiables sin controles validados; no desactivar lint ni aplicar actualizaciones masivas. No publicar, fusionar ni migrar datos sin aprobación y validación. Investigación nativa [índice](research/xmind/README.md). [Auditoría G0.2](https://github.com/PabloGonzalezRuiz/AstroXmind/blob/a918adf2b823e926835bcc640ccb746cc306bb55/docs/audits/2026-12-02-g0-2-typescript.md), [G0.3](https://github.com/PabloGonzalezRuiz/AstroXmind/blob/a918adf2b823e926835bcc640ccb746cc306bb55/docs/audits/2026-12-02-g0-3-astroxmind.md). TEM-RAW-01 aplazado, no eliminado. Mantener catálogo aceptado solo lectura; no transferir originales privados.
+
+## TS-CORE-04 · Prioridad previa obligatoria: comparación y convergencia IR
+
+Por decisión del usuario (2026-12-02), las versiones de desarrollos independientes no son indicadores de superioridad. Antes de portar PMD, comparar capacidades y comportamiento real de ambos IR, considerar una síntesis y validar con pruebas reproducibles. [Auditoría TS-CORE-04A y matriz de 18 grupos de pruebas](audits/2026-12-02-ts-core-04a-ir-comparison.md). Mantener el contrato TS existente y no asignar versión de destino hasta disponer de evidencia. TS-CORE-04 sigue abierta; análisis estático iniciado, pruebas dinámicas pendientes.
 
 ## TS-CORE-06 · Requisito opcional futuro: lenguaje declarativo de reglas XMind
 
