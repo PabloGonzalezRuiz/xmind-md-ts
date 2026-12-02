@@ -305,7 +305,11 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
     if (topic.properties.structure !== undefined) {
       const structure = mapping(topic.properties.structure, topic.line);
       keys(structure, ['type', 'rows'], topic.line);
-      if (structure.type !== 'tree_table' || !Array.isArray(structure.rows) || !structure.rows.length) {
+      if (
+        structure.type !== 'tree_table' ||
+        !Array.isArray(structure.rows) ||
+        !structure.rows.length
+      ) {
         fail('PMD_STRUCTURE', topic.line, 'Invalid tree table');
       }
       const cells = new Set<string>();
@@ -316,7 +320,11 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
           fail('PMD_STRUCTURE', topic.line, 'Empty row');
         for (const cell of r.cells) {
           const id = identifier(cell, topic.line);
-          if (cells.has(id) || byId.get(id)?.parent !== topic.id || byId.get(id)?.properties.id !== id) {
+          if (
+            cells.has(id) ||
+            byId.get(id)?.parent !== topic.id ||
+            byId.get(id)?.properties.id !== id
+          ) {
             fail('PMD_STRUCTURE', topic.line, 'Invalid cell reference');
           }
           cells.add(id);
