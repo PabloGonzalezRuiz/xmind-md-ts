@@ -10,8 +10,8 @@ type Obj = { [key: string]: Json };
 type Block = { type: string; [key: string]: Json };
 type Asset = { id: string; uri: string; kind: string; [key: string]: Json };
 type Topic = Candidate['sheets'][number]['root'];
-type RichTopic = Omit<Topic, 'children'> & { children: RichTopic[]; content: Block[]; annotations: Obj; resources: Obj; extensions?: Obj; source?: Obj };
-export type RichCandidate = Omit<Candidate, 'profile' | 'sheets'> & { profile: 'convergence-content-draft'; sheets: { id: string; title: string; root: RichTopic; relationships: Relationship[]; boundaries: Group[]; summaries: Group[] }[]; assets: Asset[] };
+type RichTopic = Omit<Topic, 'children'> & { children: RichTopic[]; content: Block[]; annotations: Obj; resources: Obj; extensions?: Obj; source?: Obj; layout?: Obj; style?: Obj };
+export type RichCandidate = Omit<Candidate, 'profile' | 'sheets'> & { profile: 'convergence-content-draft'; sheets: { id: string; title: string; root: RichTopic; metadata?: Obj; layout?: Obj; settings?: Obj; defaultStyleSetId?: string; relationships: Relationship[]; boundaries: Group[]; summaries: Group[] }[]; assets: Asset[]; document: Obj };
 
 function obj(v: Json | undefined): Obj {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error('Expected object');
@@ -117,6 +117,8 @@ export function migrateContent(input: Obj): RichCandidate {
     }
     const result:RichTopic={...t,content,annotations,resources,children:t.children.map((c,i)=>visit(c,obj(arr(raw.children)[i])))};
     if(raw.extensions!==undefined) result.extensions=obj(raw.extensions);
+    if(raw.layout!==undefined) result.layout=obj(raw.layout);
+    if(raw.style!==undefined) result.style=obj(raw.style);
     const source=py?raw.source:raw.sourcePosition;
     if(source!==undefined) result.source=obj(source);
     return result;
@@ -131,5 +133,5 @@ export function migrateContent(input: Obj): RichCandidate {
     if(use.kind && a.kind==='unspecified') a.kind=use.kind;
   }
   for(const target of topicLinks) if(!topicIds.has(target)) throw Error('Unresolved inline topic link: '+target);
-  return JSON.parse(JSON.stringify({...topology,profile:'convergence-content-draft',sheets:[{...topology.sheets[0],root,...groups}],assets:[...declaredAssets.values()]})) as RichCandidate;
+  return JSON.parse(JSON.stringify({...topology,profile:'convergence-content-draft',sheets:[{...topology.sheets[0],root,...groups,...copyFields(sheet,['metadata','layout','settings','defaultStyleSetId'])}],assets:[...declaredAssets.values()],document:py?copyFields(input,['title','metadata']):copyFields(obj(input.document),['title','source','metadata'])})) as RichCandidate;
 }

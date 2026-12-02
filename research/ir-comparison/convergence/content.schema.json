@@ -9,7 +9,8 @@
     "documentId",
     "sheets",
     "legacySource",
-    "assets"
+    "assets",
+    "document"
   ],
   "properties": {
     "profile": {
@@ -39,6 +40,21 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/asset"
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object"
+        }
       }
     }
   },
@@ -85,6 +101,18 @@
           "items": {
             "$ref": "#/$defs/group"
           }
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "layout": {
+          "type": "object"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "defaultStyleSetId": {
+          "type": "string"
         }
       }
     },
@@ -145,6 +173,12 @@
         },
         "source": {
           "type": "object"
+        },
+        "layout": {
+          "type": "object"
+        },
+        "style": {
+          "type": "object"
         }
       }
     },
@@ -171,6 +205,12 @@
         "target": {
           "type": "string",
           "minLength": 1
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
@@ -931,6 +971,9 @@
             "contiguous",
             "requiresReview"
           ]
+        },
+        "sourcePosition": {
+          "type": "object"
         }
       }
     }

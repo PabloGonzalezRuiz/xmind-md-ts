@@ -2,7 +2,7 @@
 type Json=null|boolean|number|string|Json[]|{[key:string]:Json};
 type Obj={[key:string]:Json};
 export type Relationship={id:string;sourceTopicId:string;targetTopicId:string;label?:Json;kind?:Json;style?:Json;extensions?:Json;sourcePosition?:Json};
-export type Group={id:string;topicIds:string[];label?:Json;style?:Json;extensions?:Json;nativeRangeStatus:'contiguous'|'requiresReview'};
+export type Group={id:string;topicIds:string[];label?:Json;style?:Json;extensions?:Json;sourcePosition?:Json;nativeRangeStatus:'contiguous'|'requiresReview'};
 function obj(v:Json|undefined):Obj{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Expected object');return v;}
 function arr(v:Json|undefined):Json[]{if(!Array.isArray(v))throw Error('Expected array');return v;}
 function str(v:Json|undefined):string{if(typeof v!=='string'||!v)throw Error('Expected identifier');return v;}
@@ -22,7 +22,7 @@ export function normalizeGroups(input:Obj,register:(id:string)=>void){
   const positions=topicIds.map(t=>topics.get(t)!);
   const order=positions.map(t=>t.index).sort((a,b)=>a-b);
   const contiguous=positions[0]!.parent!==null&&positions.every(t=>t.parent===positions[0]!.parent)&&order.every((n,i)=>n===order[0]!+i);
-  return {id,topicIds,...label(g),...fields(g,['style','extensions']),nativeRangeStatus:contiguous?'contiguous':'requiresReview'};
+  return {id,topicIds,...label(g),...fields(g,['style','extensions','sourcePosition']),nativeRangeStatus:contiguous?'contiguous':'requiresReview'};
  }
  return {relationships,boundaries:arr(sheet.boundaries).map(group),summaries:arr(sheet.summaries).map(group)};
 }

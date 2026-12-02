@@ -1,7 +1,7 @@
 // Experimental inbound topology projection. Inputs must pass their original schemas.
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
-type Link = { id?: string; kind: string; target: string };
+type Link = { id?: string; kind: string; target: string; title?: string | null };
 type Topic = { id: string; title: string; semanticRole?: string; kind?: string; children: Topic[]; links: Link[]; structure?: { type: 'treeTable'; rows: string[][] } };
 export type Candidate = { profile: 'convergence-topology-draft'; origin: 'python-ir-1.0' | 'python-ir-1.1' | 'typescript-ir-1.0'; documentId: string; sheets: { id: string; title: string; root: Topic }[]; legacySource: Obj };
 
@@ -31,7 +31,7 @@ export function migrateTopology(input: Obj): Candidate {
     ids.add(id);
     const links: Link[] = py ? array(node.links).map((value) => {
       const l = object(value);
-      return { id: string(l.id), kind: string(l.kind), target: string(l.target) };
+      return { id: string(l.id), kind: string(l.kind), target: string(l.target), ...(typeof l.title==='string'||l.title===null?{title:l.title}:{}) };
     }) : typeof node.hyperlink === 'string' ? [{ kind: node.hyperlink.startsWith('topic:') ? 'topic' : 'uri', target: node.hyperlink.startsWith('topic:') ? node.hyperlink.slice(6) : node.hyperlink }] : [];
     references.push(...links);
     const topic: Topic = { id, title: string(node.title), children: array(node.children).map(visit), links };

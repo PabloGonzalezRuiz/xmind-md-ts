@@ -104,6 +104,9 @@ jobs:
       - name: Validate normalized group schema
         run: python research/ir-comparison/convergence/check_groups.py
 
+      - name: Audit canonical field coverage without snapshot
+        run: node research/ir-comparison/convergence/test-loss.mjs
+
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -120,5 +123,6 @@ jobs:
             convergence-style-results.json
             convergence-equivalence-results.json
             convergence-groups-results.json
+            convergence-loss-results.json
             '*.xmind'
           if-no-files-found: warn
