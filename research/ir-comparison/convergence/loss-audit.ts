@@ -79,6 +79,7 @@ export function auditFields(source:Obj,candidate:Obj):Entry[]{
  }
  check([py?'ir_version':'irVersion'],['origin'],v=>(py?'python-ir-':'typescript-ir-')+String(v).split('.').slice(0,2).join('.'));
  check(py?['id']:['document','id'],['documentId']);
+ check(['extensions'],['extensions']);
  if(py){for(const k of ['title','metadata'])check([k],['document',k]);}
  else for(const k of ['title','source','metadata'])check(['document',k],['document',k]);
  fields(['sheet'],['sheets',0],['id','title','metadata','layout','settings','defaultStyleSetId']);

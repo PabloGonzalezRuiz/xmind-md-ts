@@ -72,6 +72,9 @@
           "type": "object"
         }
       }
+    },
+    "extensions": {
+      "type": "object"
     }
   },
   "$defs": {

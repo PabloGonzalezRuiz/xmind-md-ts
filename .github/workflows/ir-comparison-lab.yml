@@ -107,6 +107,14 @@ jobs:
       - name: Audit canonical field coverage without snapshot
         run: node research/ir-comparison/convergence/test-loss.mjs
 
+      - name: Build current convergence integration
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Exercise compiled convergence entrypoint
+        run: node research/ir-comparison/convergence/test-integrated.mjs
+
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
