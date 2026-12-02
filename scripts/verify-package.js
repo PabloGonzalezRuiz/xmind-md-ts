@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import process from 'node:process';
 
 const packageRoot = resolve('.');
@@ -94,6 +95,24 @@ try {
     process.execPath,
     [installedCli, 'validate', join(packageRoot, 'examples', 'quick-start.md')],
     'validación del ejemplo desde la CLI instalada',
+  );
+  const installedEntry = pathToFileURL(join(installedRoot, 'dist', 'src', 'index.js')).href;
+  run(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      [
+        "import assert from 'node:assert/strict';",
+        "const api = await import(process.argv[1]);",
+        "const source = api.parseMarkdown('# Root\\n\\n## Child\\n\\nText.');",
+        'const result = api.importConvergentIr(source);',
+        "assert.equal(result.candidate.sheets[0].root.children[0].title, 'Child');",
+        "assert(result.coverage.every(r => r.status === 'equal' || r.status === 'transformed'));",
+      ].join('\n'),
+      installedEntry,
+    ],
+    'installed internal convergence entrypoint',
   );
   process.stdout.write('OK: package installed in a clean directory.\n');
 } finally {
