@@ -41,6 +41,7 @@ try {
     'docs/core-api.md',
     'docs/native-reader.md',
     'docs/native-envelope.md',
+    'docs/native-identities.md',
     'docs/architecture.md',
     'docs/aud-009-xmind-desktop-validation.md',
     'docs/cli.md',

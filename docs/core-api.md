@@ -45,6 +45,10 @@ En Node: `exportSvgFile(ir, { outputPath })` y `exportXMindFile(ir, { outputPath
 
 `readNativeEnvelope(bytes)` (núcleo/Node/navegador) construye una instantánea inmutable con clasificación total de propiedades de hoja/topic, rutas JSON exactas, topología, referencias y recursos diagnosticados. Consultar [contrato de preservación](native-envelope.md). No aplica transformaciones ni escribe `.xmind`.
 
+## TS-CORE-06.3 · Identidades y referencias
+
+`indexNativeIdentities(envelope)` identifica entidades nativas por tipo y ámbito, resuelve referencias explícitas y miembros de Summary/Boundary. `compareNativeTopicIdentities(before, after)` compara instantáneas sin reconciliar ni editar datos. Véase [contrato](native-identities.md).
+
 ## Portabilidad y contrato
 
 - El núcleo no importa `node:*`, CLI, SDK XMind ni `fs`. SHA-256 y UUIDv5 de recursos conservan bytes e IDs; se usan `@noble/hashes` (MIT, 2.4.0; SHA-1 solo para identidad histórica, no firma). `path-browserify` (MIT, 1.0.1) procesa rutas virtuales y nombres sin CWD; el adaptador Node conserva la política de rutas previa. No se han cambiado otros números de versión de dependencias existentes; esbuild 0.28.2 dev ya estaba transitivamente instalado.

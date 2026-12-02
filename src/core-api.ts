@@ -77,6 +77,20 @@ export type { IrDocument, JsonValue } from '../spec/ir-v1.types.js';
 export const coreApiVersion = applicationVersion;
 export { readNativeXMind, NativeReadError } from './adapters/xmind/native-reader.js';
 export { readNativeEnvelope } from './adapters/xmind/native-envelope.js';
+export {
+  indexNativeIdentities,
+  compareNativeTopicIdentities,
+} from './adapters/xmind/native-identities.js';
+export type {
+  NativeIdentityKind,
+  NativeIdentityRecord,
+  NativeIdentityReference,
+  NativeGroupMembership,
+  NativeIdentityIssue,
+  NativeIdentityIndex,
+  NativeIdentityChange,
+  NativePath,
+} from './adapters/xmind/native-identities.js';
 export type {
   NativeEnvelope,
   NativeObject,

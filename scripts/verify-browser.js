@@ -21,6 +21,13 @@ const legacy = core.parseMarkdown(md, { sourcePath: 'maps/demo.md' });
 const nativeBytes = [...readFileSync('artifacts/aud-009/aud-009-desktop-validation.xmind')];
 const native = core.readNativeXMind(Uint8Array.from(nativeBytes));
 const envelope = core.readNativeEnvelope(Uint8Array.from(nativeBytes));
+const summarizeIdentities = (index) => ({
+  identities: index.identities,
+  references: index.references,
+  groups: index.groups,
+  resources: index.resources,
+  issues: index.issues,
+});
 const summarizeEnvelope = (doc) => ({
   coverage: doc.coverage,
   resources: doc.resources,
@@ -46,6 +53,8 @@ const expected = {
   svg: core.renderSvg(legacy).svg,
   native: summarizeNative(native),
   envelope: summarizeEnvelope(envelope),
+  identities: summarizeIdentities(core.indexNativeIdentities(envelope)),
+  identityComparison: core.compareNativeTopicIdentities(envelope, envelope),
 };
 const bundle = await build({
   stdin: {
@@ -62,7 +71,7 @@ const bundle = await build({
         const svg = await api.createSvgBlob(legacy).blob.text();
         const native = await api.readNativeXMindBlob(new Blob([Uint8Array.from(${JSON.stringify(nativeBytes)})]));
         const envelope = root.readNativeEnvelope(native.originalBytes());
-        return {legacy,pmd,asset,imported,svg,native:(${summarizeNative.toString()})(native),envelope:(${summarizeEnvelope.toString()})(envelope)};
+        return {legacy,pmd,asset,imported,svg,native:(${summarizeNative.toString()})(native),envelope:(${summarizeEnvelope.toString()})(envelope),identities:(${summarizeIdentities.toString()})(root.indexNativeIdentities(envelope)),identityComparison:root.compareNativeTopicIdentities(envelope,envelope)};
       })();`,
     resolveDir: resolveDirectory,
   },
