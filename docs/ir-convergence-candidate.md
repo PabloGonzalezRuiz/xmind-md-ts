@@ -15,8 +15,17 @@ Evidence: [runtime run 46842180744](https://github.com/PabloGonzalezRuiz/xmind-m
 | U11 | Single sheet in both | Workbook with multiple sheets and native envelope separate from neutral IR; preserve unknown archive entries, no deletion by absence. |
 | U12 | TS provenance and defaults, Python typed notes and layout | Keep TS style resolution infrastructure; add distinct note/annotation targets and semantic roles independent of style classes and layout; test theme precedence in Desktop later. |
 
+## Direction of convergence
+Convergencia unidireccional (decisión del usuario, 2026-12-02): Python → TypeScript. Python queda como referencia de solo lectura y baseline de conformidad. No modificar su código, esquema, parser, dependencias, CI ni ramas. Implementar en TS las capacidades útiles de Python y preservar las fortalezas de TS. Adaptadores de entrada Python histórico → TS candidato y TS histórico → TS candidato; no se exige retorno al IR Python ni paridad de motores. Se mantiene la reversibilidad XMind ↔ PMD. Registrar mejoras TS → Python como backlog futuro, sin implementarlas ni exigirlas para el cierre.
+
+## Future Python backlog (deferred)
+- Property-level style provenance and explicit reset semantics.
+- Structured diagnostics and source columns.
+- Ordered-list starts, table alignments and recursive quotations.
+- Persistent identity and future native codec capabilities, after TS validation.
+
 ## Sequence and gates
 1. Freeze baseline behavior and add semantic assertions for observed differences, negative diagnostics and style semantics.
 2. Specify canonical schema and typed entities with migration adapters for both historical IRs; no version bump until compatibility contract is agreed.
-3. Build executable migration fixtures (both directions within representable subset), explicit unsupported reports and semantic equivalence, then port PMD grammar. Preserve 129 TS regressions; Python 206 passed / 2 skipped baseline.
+3. Build executable inbound migration fixtures from both historical IRs into TS, explicit unsupported reports and semantic equivalence, then port PMD grammar. Preserve 129 TS regressions; Python 206 passed / 2 skipped baseline.
 4. Native ZIP codec, Matrix, multi-sheet and Desktop round-trip are later gates (TS-CORE-06/07). Repeated export is not round-trip. No release or AstroXmind data changes.
