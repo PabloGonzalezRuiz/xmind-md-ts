@@ -94,7 +94,7 @@ export function migrateStyles(input:Obj,resolveTs:Resolver,options:{external?:Ob
     }
     const sheet=obj(input.sheet);
     visit(obj(sheet.root_topic),'$.sheet.root_topic');
-    for(const [key,target] of [['relationships','relationship'],['boundaries','boundary'],['summaries','summary']]){
+    for(const [key,target] of [['relationships','relationship'],['boundaries','boundary'],['summaries','summary']] as const){
       arr(sheet[key]).forEach((v,i)=>{const item=obj(v);resolve(text(item.id),target,'$.sheet.'+key+'['+i+']',opt(item.style),globalSet);});
     }
   } else {
@@ -111,7 +111,7 @@ export function migrateStyles(input:Obj,resolveTs:Resolver,options:{external?:Ob
     const rootSet=typeof sheet.defaultStyleSetId==='string'?sheet.defaultStyleSetId:undefined;
     function visit(t:Obj,path:string,inherited?:string){const set=declared(text(t.id),'topic',path,opt(t.style),inherited);arr(t.children).forEach((c,i)=>visit(obj(c),path+'.children['+i+']',set));}
     visit(obj(sheet.rootTopic),'$.sheet.rootTopic',rootSet);
-    for(const [key,target] of [['relationships','relationship'],['boundaries','boundary'],['summaries','summary']]){
+    for(const [key,target] of [['relationships','relationship'],['boundaries','boundary'],['summaries','summary']] as const){
       arr(sheet[key]).forEach((v,i)=>{const item=obj(v);declared(text(item.id),target,'$.sheet.'+key+'['+i+']',opt(item.style),rootSet);});
     }
     const result=resolveTs(clone(input));
