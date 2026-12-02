@@ -18,7 +18,7 @@ Las pruebas acompañan cada fase, no se aplazan todas a 07. Resolver incompatibi
 
 ## TS-CORE-04 · Prioridad previa obligatoria: comparación y convergencia IR
 
-Por decisión del usuario (2026-12-02), las versiones de desarrollos independientes no son indicadores de superioridad. Antes de portar PMD, comparar capacidades y comportamiento real de ambos IR, considerar una síntesis y validar con pruebas reproducibles. [Auditoría TS-CORE-04A y matriz de 18 grupos de pruebas](audits/2026-12-02-ts-core-04a-ir-comparison.md). Mantener el contrato TS existente y no asignar versión de destino hasta disponer de evidencia. TS-CORE-04 sigue abierta; análisis estático iniciado, pruebas dinámicas pendientes.
+Por decisión del usuario (2026-12-02), las versiones de desarrollos independientes no son indicadores de superioridad. Antes de portar PMD, comparar capacidades y comportamiento real de ambos IR, considerar una síntesis y validar con pruebas reproducibles. [Auditoría TS-CORE-04A y matriz de 18 grupos de pruebas](audits/2026-12-02-ts-core-04a-ir-comparison.md). Mantener el contrato TS existente y no asignar versión de destino hasta disponer de evidencia. TS-CORE-04 sigue abierta; tres ejecuciones del laboratorio completadas, contrato candidato [U01–U12](ir-convergence-candidate.md) pendiente de implementación y pruebas de migración. No elegir versión por numeración.
 
 ## TS-CORE-06 · Requisito opcional futuro: lenguaje declarativo de reglas XMind
 

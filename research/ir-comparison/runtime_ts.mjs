@@ -1,3 +1,4 @@
+import process from 'node:process';
 import {writeFileSync,readFileSync} from 'node:fs';
 import {parseMarkdown,validateIrDocumentComplete,resolveIrStyles,exportXMindFile} from './baselines/typescript/dist/src/index.js';
 const rows={};
