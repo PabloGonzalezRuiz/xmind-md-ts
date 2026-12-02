@@ -97,21 +97,17 @@ try {
     'validación del ejemplo desde la CLI instalada',
   );
   const installedEntry = pathToFileURL(join(installedRoot, 'dist', 'src', 'index.js')).href;
+  const smoke = [
+    "import assert from 'node:assert/strict';",
+    'const api = await import(process.argv[1]);',
+    "const source = api.parseMarkdown('# Root\\n\\n## Child\\n\\nText.');",
+    'const result = api.importConvergentIr(source);',
+    "assert.equal(result.candidate.sheets[0].root.children[0].title, 'Child');",
+    "assert(result.coverage.every(r => ['equal', 'transformed'].includes(r.status)));",
+  ].join('\n');
   run(
     process.execPath,
-    [
-      '--input-type=module',
-      '-e',
-      [
-        "import assert from 'node:assert/strict';",
-        "const api = await import(process.argv[1]);",
-        "const source = api.parseMarkdown('# Root\\n\\n## Child\\n\\nText.');",
-        'const result = api.importConvergentIr(source);',
-        "assert.equal(result.candidate.sheets[0].root.children[0].title, 'Child');",
-        "assert(result.coverage.every(r => r.status === 'equal' || r.status === 'transformed'));",
-      ].join('\n'),
-      installedEntry,
-    ],
+    ['--input-type=module', '-e', smoke, installedEntry],
     'installed internal convergence entrypoint',
   );
   process.stdout.write('OK: package installed in a clean directory.\n');
