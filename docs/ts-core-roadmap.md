@@ -18,6 +18,8 @@ Las pruebas acompañan cada fase, no se aplazan todas a 07. Resolver incompatibi
 
 ## TS-CORE-04 · Prioridad previa obligatoria: comparación y convergencia IR
 
+**Continuidad 2026-12-02:** corrección de formato 04C.2 en `b958e98`, verificación integral local superada (132 tests, 21/21 casos sintácticos); cierre remoto pendiente. Primer incremento 04C.3: referencias Markdown `topic:` en contenido y notas, con líneas originales y prueba P18; 136 tests y laboratorio local correctos. Pendiente proyección semántica completa hacia IR convergente, catálogo, estilos, anotaciones y recursos. No cambiar el parser legacy ni Python.
+
 Por decisión del usuario (2026-12-02), las versiones de desarrollos independientes no son indicadores de superioridad. Antes de portar PMD, comparar capacidades y comportamiento real de ambos IR, considerar una síntesis y validar con pruebas reproducibles. [Auditoría TS-CORE-04A y matriz de 18 grupos de pruebas](audits/2026-12-02-ts-core-04a-ir-comparison.md). Mantener el contrato TS existente y no asignar versión de destino hasta disponer de evidencia. TS-CORE-04 sigue abierta; 04B.7.5 verificada como API optativa de importación; 04B.7.6 cerrada (e17376c, siete jobs correctos; informe a09757a). 04C.1 laboratorio 46867305664 superado: 22/22 expectativas Python, 12/22 aceptación legacy TS. 04C.2 prototipo sintáctico 21/21, formato CI pendiente; P18 referencias inline corresponde a 04C.3. Consultar [auditoría de aceptación](audits/2026-12-02-ts-core-04b.md) y requisitos residuales [U01–U12](ir-convergence-candidate.md). Siguiente 04C tras cierre del hito de entrada; 04D después de la convergencia del parser. No elegir versión por numeración.
 
 ## TS-CORE-06 · Requisito opcional futuro: lenguaje declarativo de reglas XMind

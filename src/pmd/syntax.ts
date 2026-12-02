@@ -24,6 +24,7 @@ export interface PmdTopicSyntax {
   parent: string | null;
   properties: Mapping;
   content: string[];
+  contentLines: number[];
   notes: { line: number; text: string }[];
 }
 
@@ -181,6 +182,7 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
     const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(raw);
     if (fence) {
       current!.content.push(raw);
+      current!.contentLines.push(line);
       if (
         marker &&
         marker[1]![0] === fence.char &&
@@ -243,13 +245,26 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
         if (overrides.topic !== undefined) mapping(overrides.topic, line);
         if (containsInherited(overrides)) fail('PMD_INHERITED', line, 'Invalid inherited literal');
       }
-      current = { id, title, level, line, parent, properties, content: [], notes: [] };
+      current = {
+        id,
+        title,
+        level,
+        line,
+        parent,
+        properties,
+        content: [],
+        contentLines: [],
+        notes: [],
+      };
       topics.push(current);
       stack.push({ topic: current, route });
       continue;
     }
     if (!trimmed) {
-      if (current && !pending) current.content.push(raw);
+      if (current && !pending) {
+        current.content.push(raw);
+        current.contentLines.push(line);
+      }
       continue;
     }
     const directive = /^:::([a-z][a-z0-9-]*)$/.exec(trimmed);
@@ -288,6 +303,7 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
     }
     if (marker) fence = { char: marker[1]![0]!, length: marker[1]!.length };
     current.content.push(raw);
+    current.contentLines.push(line);
   }
   if (fence) fail('PMD_FENCE', lines.length, 'Unclosed code fence');
   if (pending) fail('PMD_PENDING', lines.length, 'Missing heading');
