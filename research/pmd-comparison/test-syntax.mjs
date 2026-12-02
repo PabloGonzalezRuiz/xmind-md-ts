@@ -44,3 +44,5 @@ assert.equal(annotation.labels[0].text,'Important');
 assert.deepEqual(annotation.markers[0],{id:'m1',group:'priority',value:1});
 assert.equal(annotation.task.progress,25);
 assert.deepEqual(preview.normalized.sheet.root.structure,{type:'treeTable',rows:[['concept','example']]});
+assert.equal(preview.effectiveStyles.find(style=>style.topicId==='root').values['topic.text.font_size'],22);
+assert.deepEqual(preview.effectiveStyles.find(style=>style.topicId==='concept').provenance['topic.text.font_size'],{layer:'local_override',sourceId:'concept'});

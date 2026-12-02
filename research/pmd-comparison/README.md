@@ -16,7 +16,17 @@ Esta entrega no requiere modificar AstroXmind ni XMind. Permite inspeccionar el 
 | Concepto | `concept` | `root` | Lista desde 3, nota y enlace; etiqueta, marcador, tarea y override de tamaño |
 | Ejemplo | `example` | `root` | Tabla alineada, cita enriquecida y referencia visual de catálogo |
 
-Las referencias Markdown al nodo `example` corresponden a las líneas 27 (contenido) y 30 (nota), además del enlace tipado declarado en el tema. La relación global `relation` se conserva en el árbol ensamblado. El nuevo campo `normalized` reúne el árbol, anotaciones, enlaces, recursos, grupos, TreeTable y declaraciones de estilo; el laboratorio valida su hoja y activos contra las definiciones del esquema convergente de contenido. Es un borrador de IR, no una versión estable del contrato ni un archivo XMind. La resolución efectiva del catálogo y la conformidad diferencial quedan pendientes.
+Las referencias Markdown al nodo `example` corresponden a las líneas 27 (contenido) y 30 (nota), además del enlace tipado declarado en el tema. La relación global `relation` se conserva en el árbol ensamblado. El nuevo campo `normalized` reúne el árbol, anotaciones, enlaces, recursos, grupos, TreeTable y declaraciones de estilo; el laboratorio valida su hoja y activos contra las definiciones del esquema convergente de contenido. Es un borrador de IR, no una versión estable del contrato ni un archivo XMind.
+
+El campo `effectiveStyles` contiene además los valores visuales calculados por propiedad y su procedencia, con reglas semánticas/estructurales, herencia por primer hijo (por fila en TreeTable), referencias y overrides. Ejemplo real de la salida:
+
+| Nodo | Tamaño | Relleno | Procedencia del tamaño |
+|---|---:|---|---|
+| `root` | 22 | `#17365D` | Regla semántica document-title |
+| `concept` | 16 | `#F6A04D` | Override local |
+| `example` | 17 | `#EAF0F6` | Estilo explícito hierarchy |
+
+Se trata de valores neutrales del catálogo PMD, no una reproducción visual certificada de XMind Desktop. Siguen pendientes las pruebas diferenciales ampliadas, las restricciones completas de propiedades y la integración del contrato IR definitivo.
 
 Para reproducir en Node 24, desde la raíz de la rama:
 

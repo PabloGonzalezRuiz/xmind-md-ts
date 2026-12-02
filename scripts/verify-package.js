@@ -117,6 +117,9 @@ try {
     'const draft = api.parsePmdDraft(\'---\\npmd_version: "1.0.0"\\n---\\n# Root\\n\\n**Bold**.\\n\');',
     "assert.equal(draft.syntax.topics[0].title, 'Root');",
     "assert.equal(draft.projection.topics[0].content[0].runs[0].marks[0], 'strong');",
+    "assert.equal(draft.normalized.sheet.root.title, 'Root');",
+    'const styled = api.parsePmdDraft(\'---\\npmd_version: "1.0.0"\\ncatalog: {id: xmind-md.study, version: "1.0.0"}\\n---\\n:::pmd\\nid: root\\nrole: legal.document_title\\n:::\\n# Root\\n\');',
+    "assert.equal(styled.effectiveStyles[0].values['topic.text.font_size'], 22);",
   ].join('\n');
   run(
     process.execPath,

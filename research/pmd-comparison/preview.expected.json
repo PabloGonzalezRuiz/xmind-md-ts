@@ -1060,5 +1060,168 @@
       "id": "xmind-md.study",
       "version": "1.0.0"
     }
-  }
+  },
+  "effectiveStyles": [
+    {
+      "topicId": "root",
+      "values": {
+        "topic.text.font_family": "Arial",
+        "topic.text.font_size": 22,
+        "topic.text.font_weight": "bold",
+        "topic.text.color": "#FFFFFF",
+        "topic.fill.color": "#17365D",
+        "topic.fill.opacity": 1,
+        "topic.border.color": "#17365D",
+        "topic.border.width": 2,
+        "topic.border.pattern": "solid",
+        "topic.text.text_transform": "uppercase"
+      },
+      "provenance": {
+        "topic.text.font_family": {
+          "layer": "default",
+          "sourceId": "xmind-md.study"
+        },
+        "topic.text.font_size": {
+          "layer": "semantic_rule",
+          "sourceId": "semantic.legal-document-title"
+        },
+        "topic.text.font_weight": {
+          "layer": "semantic_rule",
+          "sourceId": "semantic.legal-document-title"
+        },
+        "topic.text.color": {
+          "layer": "semantic_rule",
+          "sourceId": "semantic.legal-document-title"
+        },
+        "topic.fill.color": {
+          "layer": "semantic_rule",
+          "sourceId": "semantic.legal-document-title"
+        },
+        "topic.fill.opacity": {
+          "layer": "default",
+          "sourceId": "xmind-md.study"
+        },
+        "topic.border.color": {
+          "layer": "semantic_rule",
+          "sourceId": "semantic.legal-document-title"
+        },
+        "topic.border.width": {
+          "layer": "semantic_rule",
+          "sourceId": "semantic.legal-document-title"
+        },
+        "topic.border.pattern": {
+          "layer": "default",
+          "sourceId": "xmind-md.study"
+        },
+        "topic.text.text_transform": {
+          "layer": "semantic_rule",
+          "sourceId": "semantic.legal-document-title"
+        }
+      }
+    },
+    {
+      "topicId": "concept",
+      "values": {
+        "topic.text.font_family": "Arial",
+        "topic.text.font_size": 16,
+        "topic.text.font_weight": "normal",
+        "topic.text.color": "#613204",
+        "topic.fill.color": "#F6A04D",
+        "topic.fill.opacity": 1,
+        "topic.border.color": "#B8753B",
+        "topic.border.width": 1,
+        "topic.border.pattern": "solid"
+      },
+      "provenance": {
+        "topic.text.font_family": {
+          "layer": "default",
+          "sourceId": "xmind-md.study"
+        },
+        "topic.text.font_size": {
+          "layer": "local_override",
+          "sourceId": "concept"
+        },
+        "topic.text.font_weight": {
+          "layer": "structural_rule",
+          "sourceId": "structural.tree-table-cell"
+        },
+        "topic.text.color": {
+          "layer": "structural_rule",
+          "sourceId": "structural.tree-table-cell"
+        },
+        "topic.fill.color": {
+          "layer": "structural_rule",
+          "sourceId": "structural.tree-table-cell"
+        },
+        "topic.fill.opacity": {
+          "layer": "default",
+          "sourceId": "xmind-md.study"
+        },
+        "topic.border.color": {
+          "layer": "structural_rule",
+          "sourceId": "structural.tree-table-cell"
+        },
+        "topic.border.width": {
+          "layer": "structural_rule",
+          "sourceId": "structural.tree-table-cell"
+        },
+        "topic.border.pattern": {
+          "layer": "default",
+          "sourceId": "xmind-md.study"
+        }
+      }
+    },
+    {
+      "topicId": "example",
+      "values": {
+        "topic.text.font_family": "Arial",
+        "topic.text.font_size": 17,
+        "topic.text.font_weight": "bold",
+        "topic.text.color": "#263B5A",
+        "topic.fill.color": "#EAF0F6",
+        "topic.fill.opacity": 1,
+        "topic.border.color": "#9EADBC",
+        "topic.border.width": 1,
+        "topic.border.pattern": "solid"
+      },
+      "provenance": {
+        "topic.text.font_family": {
+          "layer": "first_child",
+          "sourceId": "concept"
+        },
+        "topic.text.font_size": {
+          "layer": "explicit_style",
+          "sourceId": "visual.legal.hierarchy"
+        },
+        "topic.text.font_weight": {
+          "layer": "explicit_style",
+          "sourceId": "visual.legal.hierarchy"
+        },
+        "topic.text.color": {
+          "layer": "explicit_style",
+          "sourceId": "visual.legal.hierarchy"
+        },
+        "topic.fill.color": {
+          "layer": "explicit_style",
+          "sourceId": "visual.legal.hierarchy"
+        },
+        "topic.fill.opacity": {
+          "layer": "first_child",
+          "sourceId": "concept"
+        },
+        "topic.border.color": {
+          "layer": "explicit_style",
+          "sourceId": "visual.legal.hierarchy"
+        },
+        "topic.border.width": {
+          "layer": "explicit_style",
+          "sourceId": "visual.legal.hierarchy"
+        },
+        "topic.border.pattern": {
+          "layer": "first_child",
+          "sourceId": "concept"
+        }
+      }
+    }
+  ]
 }
