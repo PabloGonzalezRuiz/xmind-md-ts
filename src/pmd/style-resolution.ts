@@ -21,6 +21,12 @@ export interface PmdEffectiveStyle {
   values: Mapping;
   provenance: Record<string, PmdStyleProvenance>;
 }
+export type PmdStyleOperation =
+  { path: string[]; action: 'set'; value: JsonValue } | { path: string[]; action: 'reset' };
+export interface PmdStyleTraceLayer {
+  source: string;
+  operations: PmdStyleOperation[];
+}
 type Rule = {
   id: string;
   kind: 'semantic' | 'structural';
@@ -52,6 +58,7 @@ function flatten(value: unknown, prefix = 'topic', depth = 0): Map<string, JsonV
 export function resolvePmdEffectiveStyles(
   document: PmdNormalizedDocument,
   suppliedCatalog: unknown = defaultCatalog,
+  traces?: Map<string, PmdStyleTraceLayer[]>,
 ): PmdEffectiveStyle[] {
   const catalog = document.catalog ? record(suppliedCatalog) : undefined;
   const defaults = flatten(record(catalog?.defaults)?.topic);
@@ -126,10 +133,26 @@ export function resolvePmdEffectiveStyles(
   ): PmdEffectiveStyle {
     const values = new Map<string, JsonValue>();
     const provenance = new Map<string, PmdStyleProvenance>();
+    const layers: PmdStyleTraceLayer[] = [];
+    const note = (path: string, value: JsonValue, layer: Layer, sourceId: string) => {
+      if (!traces) return;
+      const source = `${layer}:${sourceId}`;
+      let current = layers.at(-1);
+      if (current?.source !== source) {
+        current = { source, operations: [] };
+        layers.push(current);
+      }
+      current.operations.push(
+        value === null
+          ? { path: path.split('.'), action: 'reset' }
+          : { path: path.split('.'), action: 'set', value },
+      );
+    };
     const write = (path: string, value: JsonValue, layer: Layer, sourceId: string) => {
       const paths =
         value === null ? [...knownPaths].filter((known) => known.startsWith(path + '.')) : [];
       for (const actual of paths.length ? paths : [path]) {
+        note(actual, value, layer, sourceId);
         if (value === null) {
           if (defaults.has(actual) && defaults.get(actual) !== null)
             values.set(actual, defaults.get(actual)!);
@@ -183,6 +206,7 @@ export function resolvePmdEffectiveStyles(
       for (const [path, value] of Object.entries(source.values)) {
         values.set(path, value);
         provenance.set(path, { layer: 'first_child', sourceId: source.topicId });
+        note(path, value, 'first_child', source.topicId);
       }
     applyRules('semantic');
     if (topic.style.styleRef !== undefined)
@@ -194,6 +218,7 @@ export function resolvePmdEffectiveStyles(
       provenance: Object.fromEntries(provenance),
     };
     resolved.push(result);
+    traces?.set(topic.id, layers);
     const childById = new Map(topic.children.map((child) => [child.id, child]));
     const groups = topic.structure
       ? topic.structure.rows.map((row) => row.map((id) => childById.get(id)!))

@@ -43,6 +43,8 @@ jobs:
           node research/pmd-comparison/differential-probe.mjs
           python research/pmd-comparison/differential-check.py
           python research/pmd-comparison/test-differential-gate.py
+      - name: Validate the integrated PMD origin and JSON reread
+        run: node research/pmd-comparison/test-integrated-pmd.mjs
       - run: node research/pmd-comparison/preview.mjs > pmd-preview.json
       - uses: actions/upload-artifact@v4
         if: always()

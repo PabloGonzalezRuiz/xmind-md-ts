@@ -43,3 +43,12 @@ node research/pmd-comparison/test-syntax.mjs
 ## 04C.4 — Conformidad diferencial
 
 [Informe y reproducción](04c4.md). El laboratorio cruza 39 casos contra Python fijado, con 1.709 comparaciones iguales, 71 diferencias declaradas y sin discrepancias no clasificadas. Incluye seis mutaciones negativas que demuestran el rechazo de pérdidas de información. Los datos completos se conservan como artefacto `pmd-comparison-evidence` de Actions.
+
+## 04C.5 — Entrada integrada PMD → IR convergente
+
+[Informe de integración](04c5.md) y [contrato/API](../../docs/pmd-convergent.md). El parser integrado devuelve el candidato común y su cobertura. 39/39 veredictos esperados, 19 candidatos revalidados tras serialización JSON, 4.804 correspondencias sin discrepancias; la muestra contiene 822. No sustituye el parser legacy ni publica un IR estable.
+
+```bash
+node research/pmd-comparison/preview-convergent.mjs
+node research/pmd-comparison/preview-convergent.mjs ruta/a/archivo.pmd.md
+```

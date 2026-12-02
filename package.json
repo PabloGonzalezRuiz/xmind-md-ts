@@ -60,6 +60,7 @@
     "docs/decisions/ADR-0001-xmind-sdk.md",
     "docs/grammar.md",
     "docs/ir-specification.md",
+    "docs/pmd-convergent.md",
     "docs/quality-and-testing.md",
     "docs/schema-validation.md",
     "docs/style-system.md",
@@ -67,6 +68,7 @@
     "docs/versioning-and-compatibility.md",
     "examples/",
     "spec/ir-v1.schema.json",
+    "spec/pmd-convergent.schema.json",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"

@@ -76,3 +76,17 @@ export type {
 
 export { CONVERGENCE_PROFILE, ConvergenceError, importConvergentIr } from './convergence/index.js';
 export type { ConvergenceOptions, ConvergenceResult } from './convergence/index.js';
+export {
+  parsePmdConvergent,
+  validatePmdConvergentCandidate,
+  PmdConvergenceError,
+  PmdSyntaxError,
+} from './pmd/index.js';
+export type {
+  PmdParserOptions,
+  PmdConvergentCandidate,
+  PmdConvergenceResult,
+  PmdCandidateCoverage,
+  PmdCandidateValidationResult,
+  PmdCandidateDiagnostic,
+} from './pmd/index.js';

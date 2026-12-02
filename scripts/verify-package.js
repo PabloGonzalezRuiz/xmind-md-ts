@@ -44,6 +44,7 @@ try {
     'docs/decisions/ADR-0001-xmind-sdk.md',
     'docs/grammar.md',
     'docs/ir-specification.md',
+    'docs/pmd-convergent.md',
     'docs/quality-and-testing.md',
     'docs/schema-validation.md',
     'docs/style-system.md',
@@ -104,6 +105,11 @@ try {
     'const result = api.importConvergentIr(source);',
     "assert.equal(result.candidate.sheets[0].root.children[0].title, 'Child');",
     "assert(result.coverage.every(r => ['equal', 'transformed'].includes(r.status)));",
+    'const pmd = api.parsePmdConvergent(\'---\\npmd_version: "1.0.0"\\ncatalog: {id: xmind-md.study, version: "1.0.0"}\\n---\\n:::pmd\\nid: root\\nrole: legal.document_title\\n:::\\n# Root\\n\');',
+    "assert.equal(pmd.candidate.origin, 'pmd-1.0');",
+    'assert.equal(pmd.candidate.styleRecords[0].values.topic.text.font_size, 22);',
+    'assert(api.validatePmdConvergentCandidate(JSON.parse(JSON.stringify(pmd.candidate))).valid);',
+    "assert(pmd.coverage.every(r => ['equal', 'transformed'].includes(r.status)));",
   ].join('\n');
   run(
     process.execPath,
