@@ -29,12 +29,22 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --prefix research/experimental-comparison --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
       - run: node research/experimental-comparison/probe.mjs
       - run: python research/experimental-comparison/probe.py baselines/xmindparser
+      - run: node research/experimental-comparison/probe-ir.mjs
+      - run: node research/experimental-comparison/probe-rules.mjs
+      - run: node research/experimental-comparison/browser-vm.mjs
+      - name: Browser ZIP smoke test
+        run: |
+          google-chrome --headless --disable-gpu --virtual-time-budget=5000 --dump-dom "file://$PWD/research/experimental-comparison/browser.html" > research/experimental-comparison/report-browser.html
+          grep -q 'data-result="pass"' research/experimental-comparison/report-browser.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: experimental-comparison-evidence
           path: |
             research/experimental-comparison/report-*.json
+            research/experimental-comparison/report-browser.html
             research/experimental-comparison/synthetic.xmind
