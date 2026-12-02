@@ -24,6 +24,7 @@ export interface NativeEntry {
   readBytes(): Uint8Array;
 }
 export interface NativeTopicIndex {
+  readonly path: readonly (string | number)[];
   readonly id: string | null;
   readonly title: string | null;
   readonly structureClass: string | null;
@@ -221,7 +222,7 @@ export function readNativeXMind(
   }
   let totalTopics = 0;
   const sheetIds = new Set<string>();
-  const sheets: NativeSheet[] = content.map((sheet) => {
+  const sheets: NativeSheet[] = content.map((sheet, sheetIndex) => {
     if (!object(sheet) || !object(sheet.rootTopic))
       fail('XMIND_JSON_SHAPE', 'Hoja sin topic raíz válido.');
     const sheetId = string(sheet.id);
@@ -238,6 +239,7 @@ export function readNativeXMind(
       parentIndex: number | null,
       collection: string | null,
       depth: number,
+      path: readonly (string | number)[],
     ) => {
       if (depth > limits.maxDepth || ++totalTopics > limits.maxTopics)
         fail('XMIND_TOPIC_LIMIT', 'Límite de topics superado.');
@@ -250,6 +252,7 @@ export function readNativeXMind(
       if (id) ids.add(id);
       const position = topics.length;
       topics.push({
+        path,
         id,
         title: string(raw.title),
         structureClass: string(raw.structureClass),
@@ -260,10 +263,12 @@ export function readNativeXMind(
       if (object(raw.children))
         for (const [kind, children] of Object.entries(raw.children)) {
           if (!Array.isArray(children)) continue;
-          for (const child of children) if (object(child)) visit(child, position, kind, depth + 1);
+          for (const [index, child] of children.entries())
+            if (object(child))
+              visit(child, position, kind, depth + 1, [...path, 'children', kind, index]);
         }
     };
-    visit(sheet.rootTopic, null, null, 0);
+    visit(sheet.rootTopic, null, null, 0, [sheetIndex, 'rootTopic']);
     return { id: string(sheet.id), title: string(sheet.title), topics, raw: sheet };
   });
   const entries = [...index.values()].map((info) => {

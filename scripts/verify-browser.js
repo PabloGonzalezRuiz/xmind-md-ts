@@ -20,6 +20,18 @@ const resolveDirectory = installIndex < 0 ? resolve('.') : resolve(process.argv[
 const legacy = core.parseMarkdown(md, { sourcePath: 'maps/demo.md' });
 const nativeBytes = [...readFileSync('artifacts/aud-009/aud-009-desktop-validation.xmind')];
 const native = core.readNativeXMind(Uint8Array.from(nativeBytes));
+const envelope = core.readNativeEnvelope(Uint8Array.from(nativeBytes));
+const summarizeEnvelope = (doc) => ({
+  coverage: doc.coverage,
+  resources: doc.resources,
+  sheets: doc.sheets.map((s) => ({
+    key: s.key,
+    fields: s.fields.map((f) => [f.key, f.kind]),
+    references: s.references,
+    topics: s.topics.map((t) => [t.key, t.path, t.fields.map((f) => [f.key, f.kind])]),
+  })),
+  frozen: Object.isFrozen(doc.content),
+});
 const summarizeNative = (doc) => ({
   archiveSha256: doc.archiveSha256,
   entries: doc.entries.map(({ name, sha256, bytes }) => ({ name, sha256, bytes })),
@@ -33,6 +45,7 @@ const expected = {
   imported: core.importConvergentIr(legacy),
   svg: core.renderSvg(legacy).svg,
   native: summarizeNative(native),
+  envelope: summarizeEnvelope(envelope),
 };
 const bundle = await build({
   stdin: {
@@ -48,7 +61,8 @@ const bundle = await build({
         if (await api.createJsonBlob(legacy).text() !== root.serializeIrJson(legacy)) throw Error('JSON Blob mismatch');
         const svg = await api.createSvgBlob(legacy).blob.text();
         const native = await api.readNativeXMindBlob(new Blob([Uint8Array.from(${JSON.stringify(nativeBytes)})]));
-        return {legacy,pmd,asset,imported,svg,native:(${summarizeNative.toString()})(native)};
+        const envelope = root.readNativeEnvelope(native.originalBytes());
+        return {legacy,pmd,asset,imported,svg,native:(${summarizeNative.toString()})(native),envelope:(${summarizeEnvelope.toString()})(envelope)};
       })();`,
     resolveDir: resolveDirectory,
   },

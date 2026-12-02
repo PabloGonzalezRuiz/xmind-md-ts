@@ -41,6 +41,10 @@ En Node: `exportSvgFile(ir, { outputPath })` y `exportXMindFile(ir, { outputPath
 
 `readNativeXMind(bytes)` acepta `Uint8Array`; `readNativeXMindFile(path)` en `/node` y `readNativeXMindBlob(blob)` en `/browser` ofrecen E/S explícita de lectura. Retorna el inventario ZIP, SHA-256 por entrada y archivo, JSON moderno original, proyección de hojas y topics, y diagnósticos. `originalBytes()` y `entry.readBytes()` entregan copias. No hay escritura ni conversión a IR/PMD todavía. Véase [informe de alcance](native-reader.md).
 
+## TS-CORE-06.2 · Envelope nativo
+
+`readNativeEnvelope(bytes)` (núcleo/Node/navegador) construye una instantánea inmutable con clasificación total de propiedades de hoja/topic, rutas JSON exactas, topología, referencias y recursos diagnosticados. Consultar [contrato de preservación](native-envelope.md). No aplica transformaciones ni escribe `.xmind`.
+
 ## Portabilidad y contrato
 
 - El núcleo no importa `node:*`, CLI, SDK XMind ni `fs`. SHA-256 y UUIDv5 de recursos conservan bytes e IDs; se usan `@noble/hashes` (MIT, 2.4.0; SHA-1 solo para identidad histórica, no firma). `path-browserify` (MIT, 1.0.1) procesa rutas virtuales y nombres sin CWD; el adaptador Node conserva la política de rutas previa. No se han cambiado otros números de versión de dependencias existentes; esbuild 0.28.2 dev ya estaba transitivamente instalado.

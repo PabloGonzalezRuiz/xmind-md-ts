@@ -76,6 +76,19 @@ export type { IrDocument, JsonValue } from '../spec/ir-v1.types.js';
 /** Version of the library surface, independent of the IR schema/profile. */
 export const coreApiVersion = applicationVersion;
 export { readNativeXMind, NativeReadError } from './adapters/xmind/native-reader.js';
+export { readNativeEnvelope } from './adapters/xmind/native-envelope.js';
+export type {
+  NativeEnvelope,
+  NativeObject,
+  NativeValue,
+  NativeField,
+  NativeFieldKind,
+  NativeEntity,
+  NativeModelSheet,
+  NativeModelTopic,
+  NativeReference,
+  NativeResourceReference,
+} from './adapters/xmind/native-envelope.js';
 export type {
   NativeReadOptions,
   NativeEntry,
