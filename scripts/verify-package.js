@@ -110,6 +110,19 @@ try {
     ['--input-type=module', '-e', smoke, installedEntry],
     'installed internal convergence entrypoint',
   );
+  const installedPmd = pathToFileURL(join(installedRoot, 'dist', 'src', 'pmd', 'index.js')).href;
+  const pmdSmoke = [
+    "import assert from 'node:assert/strict';",
+    'const api = await import(process.argv[1]);',
+    'const draft = api.parsePmdDraft(\'---\\npmd_version: "1.0.0"\\n---\\n# Root\\n\\n**Bold**.\\n\');',
+    "assert.equal(draft.syntax.topics[0].title, 'Root');",
+    "assert.equal(draft.projection.topics[0].content[0].runs[0].marks[0], 'strong');",
+  ].join('\n');
+  run(
+    process.execPath,
+    ['--input-type=module', '-e', pmdSmoke, installedPmd],
+    'installed internal PMD draft entrypoint',
+  );
   process.stdout.write('OK: package installed in a clean directory.\n');
 } finally {
   rmSync(outputDirectory, { recursive: true, force: true });

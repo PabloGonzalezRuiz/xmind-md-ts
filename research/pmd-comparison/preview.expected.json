@@ -1,0 +1,463 @@
+{
+  "profile": "pmd-parser-draft",
+  "syntax": {
+    "metadata": {
+      "pmd_version": "1.0.0",
+      "title": "Laboratorio PMD"
+    },
+    "topics": [
+      {
+        "id": "root",
+        "title": "Laboratorio PMD",
+        "level": 1,
+        "line": 9,
+        "parent": null,
+        "properties": {
+          "id": "root",
+          "structure": {
+            "type": "tree_table",
+            "rows": [
+              {
+                "cells": [
+                  "concept",
+                  "example"
+                ]
+              }
+            ]
+          }
+        },
+        "content": [
+          "",
+          "Un **concepto** y un *ejemplo* enlazados en una tabla árbol.",
+          ""
+        ],
+        "contentLines": [
+          10,
+          11,
+          12
+        ],
+        "notes": []
+      },
+      {
+        "id": "concept",
+        "title": "Concepto",
+        "level": 2,
+        "line": 17,
+        "parent": "root",
+        "properties": {
+          "id": "concept",
+          "labels": [
+            "Estudiar"
+          ]
+        },
+        "content": [
+          "",
+          "3. Primer paso.",
+          "   - Subapartado.",
+          "4. Segundo paso: [ver ejemplo](topic:example).",
+          "",
+          ""
+        ],
+        "contentLines": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          26
+        ],
+        "notes": [
+          {
+            "line": 23,
+            "text": "Nota **enriquecida** con [referencia](topic:example)."
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "title": "Ejemplo",
+        "level": 2,
+        "line": 30,
+        "parent": "root",
+        "properties": {
+          "id": "example"
+        },
+        "content": [
+          "",
+          "| Elemento | Valor |",
+          "| :--- | ---: |",
+          "| A | 1 |",
+          "| B | 2 |",
+          "",
+          "> Una cita con **énfasis**.",
+          "",
+          ""
+        ],
+        "contentLines": [
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          44
+        ],
+        "notes": []
+      }
+    ],
+    "globals": [
+      {
+        "name": "pmd-relationship",
+        "line": 39,
+        "properties": {
+          "id": "relation",
+          "source": "concept",
+          "target": "example"
+        }
+      }
+    ]
+  },
+  "projection": {
+    "profile": "pmd-content-projection-draft",
+    "topics": [
+      {
+        "id": "root",
+        "content": [
+          {
+            "type": "paragraph",
+            "runs": [
+              {
+                "text": "Un "
+              },
+              {
+                "text": "concepto",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "text": " y un "
+              },
+              {
+                "text": "ejemplo",
+                "marks": [
+                  "emphasis"
+                ]
+              },
+              {
+                "text": " enlazados en una tabla árbol."
+              }
+            ],
+            "sourcePosition": {
+              "file": "research/pmd-comparison/preview.pmd.md",
+              "startLine": 11,
+              "startColumn": 1,
+              "endLine": 11,
+              "endColumn": 61
+            }
+          }
+        ],
+        "notes": []
+      },
+      {
+        "id": "concept",
+        "content": [
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "blocks": [
+                  {
+                    "type": "paragraph",
+                    "runs": [
+                      {
+                        "text": "Primer paso."
+                      }
+                    ],
+                    "sourcePosition": {
+                      "file": "research/pmd-comparison/preview.pmd.md",
+                      "startLine": 19,
+                      "startColumn": 4,
+                      "endLine": 19,
+                      "endColumn": 16
+                    }
+                  },
+                  {
+                    "type": "list",
+                    "ordered": false,
+                    "items": [
+                      {
+                        "blocks": [
+                          {
+                            "type": "paragraph",
+                            "runs": [
+                              {
+                                "text": "Subapartado."
+                              }
+                            ],
+                            "sourcePosition": {
+                              "file": "research/pmd-comparison/preview.pmd.md",
+                              "startLine": 20,
+                              "startColumn": 6,
+                              "endLine": 20,
+                              "endColumn": 18
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "sourcePosition": {
+                      "file": "research/pmd-comparison/preview.pmd.md",
+                      "startLine": 20,
+                      "startColumn": 4,
+                      "endLine": 20,
+                      "endColumn": 18
+                    }
+                  }
+                ]
+              },
+              {
+                "blocks": [
+                  {
+                    "type": "paragraph",
+                    "runs": [
+                      {
+                        "text": "Segundo paso: "
+                      },
+                      {
+                        "text": "ver ejemplo",
+                        "link": {
+                          "kind": "topic",
+                          "target": "example"
+                        }
+                      },
+                      {
+                        "text": "."
+                      }
+                    ],
+                    "sourcePosition": {
+                      "file": "research/pmd-comparison/preview.pmd.md",
+                      "startLine": 21,
+                      "startColumn": 4,
+                      "endLine": 21,
+                      "endColumn": 47
+                    }
+                  }
+                ]
+              }
+            ],
+            "start": 3,
+            "sourcePosition": {
+              "file": "research/pmd-comparison/preview.pmd.md",
+              "startLine": 19,
+              "startColumn": 1,
+              "endLine": 21,
+              "endColumn": 47
+            }
+          }
+        ],
+        "notes": [
+          {
+            "line": 23,
+            "blocks": [
+              {
+                "type": "paragraph",
+                "runs": [
+                  {
+                    "text": "Nota "
+                  },
+                  {
+                    "text": "enriquecida",
+                    "marks": [
+                      "strong"
+                    ]
+                  },
+                  {
+                    "text": " con "
+                  },
+                  {
+                    "text": "referencia",
+                    "link": {
+                      "kind": "topic",
+                      "target": "example"
+                    }
+                  },
+                  {
+                    "text": "."
+                  }
+                ],
+                "sourcePosition": {
+                  "file": "research/pmd-comparison/preview.pmd.md",
+                  "startLine": 24,
+                  "startColumn": 1,
+                  "endLine": 24,
+                  "endColumn": 54
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "content": [
+          {
+            "type": "table",
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "runs": [
+                          {
+                            "text": "Elemento"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "runs": [
+                          {
+                            "text": "Valor"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "cells": [
+                  {
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "runs": [
+                          {
+                            "text": "A"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "runs": [
+                          {
+                            "text": "1"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "cells": [
+                  {
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "runs": [
+                          {
+                            "text": "B"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "runs": [
+                          {
+                            "text": "2"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "alignments": [
+              "left",
+              "right"
+            ],
+            "sourcePosition": {
+              "file": "research/pmd-comparison/preview.pmd.md",
+              "startLine": 32,
+              "startColumn": 1,
+              "endLine": 35,
+              "endColumn": 10
+            }
+          },
+          {
+            "type": "quote",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "runs": [
+                  {
+                    "text": "Una cita con "
+                  },
+                  {
+                    "text": "énfasis",
+                    "marks": [
+                      "strong"
+                    ]
+                  },
+                  {
+                    "text": "."
+                  }
+                ],
+                "sourcePosition": {
+                  "file": "research/pmd-comparison/preview.pmd.md",
+                  "startLine": 37,
+                  "startColumn": 3,
+                  "endLine": 37,
+                  "endColumn": 28
+                }
+              }
+            ],
+            "sourcePosition": {
+              "file": "research/pmd-comparison/preview.pmd.md",
+              "startLine": 37,
+              "startColumn": 1,
+              "endLine": 37,
+              "endColumn": 28
+            }
+          }
+        ],
+        "notes": []
+      }
+    ],
+    "assets": [],
+    "references": [
+      {
+        "topicId": "concept",
+        "targetId": "example",
+        "line": 21,
+        "scope": "content"
+      },
+      {
+        "topicId": "concept",
+        "targetId": "example",
+        "line": 24,
+        "scope": "note"
+      }
+    ]
+  }
+}

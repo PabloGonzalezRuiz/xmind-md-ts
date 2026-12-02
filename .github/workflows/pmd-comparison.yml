@@ -36,6 +36,7 @@ jobs:
       - run: node research/pmd-comparison/probe.mjs
       - run: python research/pmd-comparison/compare.py
       - run: node research/pmd-comparison/test-syntax.mjs
+      - run: node research/pmd-comparison/preview.mjs > pmd-preview.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -2,6 +2,8 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 
+import type { Asset, ContentBlock, TextRun } from '../../spec/ir-v1.types.js';
+import { projectMarkdownFragments, type MarkdownFragment } from '../markdown/parser.js';
 import { PmdSyntaxError, type PmdSyntax } from './syntax.js';
 
 interface MarkdownNode {
@@ -64,4 +66,89 @@ export function collectPmdContentReferences(syntax: PmdSyntax): PmdContentRefere
     for (const note of topic.notes) scan(note.text, (line) => note.line + line, 'note');
   }
   return references;
+}
+
+export type PmdRun = Omit<TextRun, 'link'> & {
+  link?: { kind: 'topic' | 'uri'; target: string };
+};
+
+export type PmdBlock =
+  | (Omit<Extract<ContentBlock, { type: 'paragraph' }>, 'runs'> & { runs: PmdRun[] })
+  | (Omit<Extract<ContentBlock, { type: 'list' }>, 'items'> & { items: { blocks: PmdBlock[] }[] })
+  | (Omit<Extract<ContentBlock, { type: 'table' }>, 'rows'> & {
+      rows: { cells: { blocks: PmdBlock[] }[] }[];
+    })
+  | (Omit<Extract<ContentBlock, { type: 'quote' }>, 'blocks'> & { blocks: PmdBlock[] })
+  | Extract<ContentBlock, { type: 'code' | 'image' | 'thematicBreak' }>;
+
+function canonicalBlocks(blocks: ContentBlock[]): PmdBlock[] {
+  return blocks.map((block): PmdBlock => {
+    switch (block.type) {
+      case 'paragraph':
+        return {
+          ...block,
+          runs: block.runs.map(({ link, ...run }): PmdRun => ({
+            ...run,
+            ...(link === undefined
+              ? {}
+              : {
+                  link: link.startsWith('topic:')
+                    ? { kind: 'topic', target: link.slice(6) }
+                    : { kind: 'uri', target: link },
+                }),
+          })),
+        };
+      case 'list':
+        return {
+          ...block,
+          items: block.items.map(({ blocks }) => ({ blocks: canonicalBlocks(blocks) })),
+        };
+      case 'table':
+        return {
+          ...block,
+          rows: block.rows.map((row) => ({
+            cells: row.cells.map(({ blocks }) => ({ blocks: canonicalBlocks(blocks) })),
+          })),
+        };
+      case 'quote':
+        return { ...block, blocks: canonicalBlocks(block.blocks) };
+      default:
+        return block;
+    }
+  });
+}
+
+export interface PmdContentProjection {
+  profile: 'pmd-content-projection-draft';
+  topics: { id: string; content: PmdBlock[]; notes: { line: number; blocks: PmdBlock[] }[] }[];
+  assets: Asset[];
+  references: PmdContentReference[];
+}
+
+/** Project rich content only. Topology and directives remain in the separate syntax model. */
+export function projectPmdContent(
+  syntax: PmdSyntax,
+  sourcePath = '<memory>',
+): PmdContentProjection {
+  const references = collectPmdContentReferences(syntax);
+  const fragments: MarkdownFragment[] = [];
+  for (const topic of syntax.topics) {
+    fragments.push({
+      source: topic.content.join('\n'),
+      lineAt: (line) => topic.contentLines[line - 1] ?? topic.contentLines.at(-1) ?? topic.line,
+    });
+    for (const note of topic.notes)
+      fragments.push({ source: note.text, lineAt: (line) => note.line + line });
+  }
+  const projected = projectMarkdownFragments(fragments, sourcePath);
+  let index = 0;
+  const topics = syntax.topics.map((topic) => ({
+    id: topic.id,
+    content: canonicalBlocks(projected.content[index++]!),
+    notes: topic.notes.map((note) => ({
+      line: note.line,
+      blocks: canonicalBlocks(projected.content[index++]!),
+    })),
+  }));
+  return { profile: 'pmd-content-projection-draft', topics, assets: projected.assets, references };
 }

@@ -29,6 +29,9 @@ interface AstNode {
   url?: string;
   alt?: string | null;
   title?: string | null;
+  identifier?: string;
+  checked?: boolean | null;
+  meta?: string | null;
   align?: Array<'left' | 'center' | 'right' | null>;
   name?: string;
   attributes?: Record<string, string | null>;
@@ -669,4 +672,72 @@ export function parseMarkdownWithDiagnostics(
 
 export function parseMarkdown(markdown: string, options: MarkdownParserOptions = {}): IrDocument {
   return parseMarkdownWithDiagnostics(markdown, options).ir;
+}
+
+/** Internal fragment adapter for PMD. The legacy document parser is unchanged. */
+export interface MarkdownFragment {
+  source: string;
+  lineAt: (relativeLine: number) => number;
+}
+
+const fragmentProcessor = unified().use(remarkParse).use(remarkGfm);
+
+export function projectMarkdownFragments(fragments: MarkdownFragment[], sourcePath: string) {
+  const state: ParseState = {
+    sourcePath,
+    source: '',
+    diagnostics: [],
+    assets: [],
+    assetIds: new Map(),
+    relationships: [],
+    boundaries: [],
+    summaries: [],
+    topicIds: new Set(),
+    mode: 'strict',
+  };
+  const content = fragments.map(({ source, lineAt }) => {
+    const ast = fragmentProcessor.parse(source) as unknown as AstNode;
+    const definitions = new Map<string, AstNode>();
+    function walk(node: AstNode): void {
+      if (node.type === 'definition' && node.identifier && !definitions.has(node.identifier)) {
+        definitions.set(node.identifier, node);
+      }
+      for (const point of [node.position?.start, node.position?.end]) {
+        if (point?.line !== undefined) point.line = lineAt(point.line);
+      }
+      children(node).forEach(walk);
+    }
+    walk(ast);
+    function prepare(node: AstNode): AstNode {
+      if (node.type === 'linkReference' || node.type === 'imageReference') {
+        const definition = definitions.get(node.identifier ?? '');
+        if (!definition?.url)
+          throw new MarkdownParseError(
+            'PMD_MARKDOWN_REFERENCE',
+            'Missing reference definition',
+            node,
+          );
+        node.type = node.type === 'linkReference' ? 'link' : 'image';
+        node.url = definition.url;
+        if (definition.title !== undefined) node.title = definition.title;
+      }
+      // These semantics cannot be faithfully represented by the existing block model yet.
+      if (
+        (node.type === 'listItem' && node.checked != null) ||
+        (node.type === 'code' && node.meta) ||
+        (node.type === 'link' && node.title)
+      ) {
+        throw new MarkdownParseError(
+          'PMD_MARKDOWN_UNSUPPORTED',
+          `Unsupported ${node.type} metadata`,
+          node,
+        );
+      }
+      if (node.children)
+        node.children = node.children.filter((child) => child.type !== 'definition').map(prepare);
+      return node;
+    }
+    return parseBlocks(children(prepare(ast)), state);
+  });
+  return { content, assets: state.assets };
 }
