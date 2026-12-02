@@ -1,0 +1,38 @@
+# TS-CORE-06.4 · Códec Matrix experimental
+
+03-12-2026. Implementación de la proyección nativa propuesta en MATRIX-01. Solo datos sintéticos públicos en el laboratorio; los originales privados del usuario no se publican ni se modifican. No se cambia TreeTable ni el IR histórico.
+
+```ts
+import { readNativeEnvelope, projectNativeMatrices, createNativeMatrixTransport, parseNativeMatrixTransport } from 'xmind-md-ts';
+
+const envelope = readNativeEnvelope(bytes);
+const matrices = projectNativeMatrices(envelope);
+const matrix = matrices[0];
+if (matrix) {
+  const json = JSON.stringify(createNativeMatrixTransport(envelope, matrix));
+  const restored = parseNativeMatrixTransport(json);
+  console.log(matrix.visualColumns, matrix.rows, restored.rootTopic);
+}
+```
+
+## Proyección
+
+| Elemento | Semántica |
+|---|---|
+| Matrix | Solo `org.xmind.ui.spreadsheet`, en raíz de hoja o rama anidada |
+| Columnas | Extensión del mismo proveedor, entrada `columns`; orden literal, valor y tipo de descriptor preservados |
+| Columna principal | `leading-column`; proyección visual primero conforme a evidencia observada, no alterar orden original |
+| Fila | Topic hijo attached de la raíz Matrix; representa también la celda principal |
+| Celda | Hijo attached de la fila; asociación por label exacto, no por índice |
+| Slot | Estado resolved/missing/ambiguous, con todos los candidatos conservados |
+| Identidades | Rutas y nativeId procedentes de envelope; no se generan ni se reutilizan IDs automáticamente |
+
+La proyección no interpreta texto `true`, `false` o números como órdenes ni cambia estilos efectivos. Estilos, notas, marcadores, recursos, extensiones y propiedades opacas permanecen en `raw`; no se infieren anchos ni estilos de encabezado. La presencia de labels en ramas comunes no constituye Matrix. Diagnóstico de columnas duplicadas/desconocidas, tipo principal, etiquetas, IDs ambiguos, filas/celdas faltantes o múltiples; conservar el dato, no corregirlo. Un resultado inválido puede inspeccionarse, pero no se autoriza su edición automática.
+
+## Transporte JSON candidato
+
+`xmind-matrix-transport-draft-1`: hash archivo origen, ID hoja, ruta raíz, metadatos de hoja sin rootTopic duplicado, subárbol original completo y lista de entradas ZIP con hash/tamaño. `createNativeMatrixTransport` verifica pertenencia a la instantánea exacta. Lectura JSON delimitada por el llamador y validación de estructura; no se ejecutan extensiones. Conserva propiedades semánticas JSON en ida y vuelta experimental, no garantiza el texto original del JSON ni precisión de cifras fuera de la representación JS. Los bytes binarios permanecen en el envelope/archivo de origen; este transporte no es un `.xmind` autónomo ni una nueva gramática PMD estable. El escritor nativo posterior verificará origen, recursos y ausencia de pérdida.
+
+## Pruebas y estado
+
+Fixture sintético `fixtures/native-matrix.json`: Matrix anidada, tres columnas (principal al final de declaración), dos filas y cuatro celdas en distintos órdenes físicos, estilo, nota, marcador, recurso y campos opacos. Siete pruebas: detección/visual, reordenación, transporte, columnas duplicadas, celdas/etiquetas conflictivas, ramas normales y raíz de hoja. Bundle verifica Matrix y transporte en navegador usando el mismo archivo sintético. No se certifica apertura/edición/guardado Desktop; 06.5 escritor nativo, después conformidad y aceptación con los cuatro mapas privados autorizados. Estado implementación local, CI pendiente. Sin publicación ni fusión.

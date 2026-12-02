@@ -49,6 +49,10 @@ En Node: `exportSvgFile(ir, { outputPath })` y `exportXMindFile(ir, { outputPath
 
 `indexNativeIdentities(envelope)` identifica entidades nativas por tipo y ámbito, resuelve referencias explícitas y miembros de Summary/Boundary. `compareNativeTopicIdentities(before, after)` compara instantáneas sin reconciliar ni editar datos. Véase [contrato](native-identities.md).
 
+## TS-CORE-06.4 · Matrix nativa
+
+`projectNativeMatrices(envelope)` proyecta matrices nativas explícitas, columnas declaradas/visuales, filas y celdas asociadas por labels. `createNativeMatrixTransport(envelope, matrix)` y `parseNativeMatrixTransport(json)` permiten transporte JSON experimental del subárbol nativo. Véase [contrato Matrix](native-matrix.md). No genera archivo XMind ni modifica el parser PMD estable.
+
 ## Portabilidad y contrato
 
 - El núcleo no importa `node:*`, CLI, SDK XMind ni `fs`. SHA-256 y UUIDv5 de recursos conservan bytes e IDs; se usan `@noble/hashes` (MIT, 2.4.0; SHA-1 solo para identidad histórica, no firma). `path-browserify` (MIT, 1.0.1) procesa rutas virtuales y nombres sin CWD; el adaptador Node conserva la política de rutas previa. No se han cambiado otros números de versión de dependencias existentes; esbuild 0.28.2 dev ya estaba transitivamente instalado.

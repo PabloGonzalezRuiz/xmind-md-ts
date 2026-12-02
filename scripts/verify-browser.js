@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { setTimeout, clearTimeout } from 'node:timers';
 import * as core from 'xmind-md-ts';
+import { zipSync } from 'fflate';
 
 const pmd = readFileSync('research/pmd-comparison/preview.pmd.md', 'utf8');
 const pmdAsset = '---\npmd_version: "1.0.0"\n---\n# Árbol\n\n![Imagen](images/árbol.png)\n';
@@ -21,6 +22,14 @@ const legacy = core.parseMarkdown(md, { sourcePath: 'maps/demo.md' });
 const nativeBytes = [...readFileSync('artifacts/aud-009/aud-009-desktop-validation.xmind')];
 const native = core.readNativeXMind(Uint8Array.from(nativeBytes));
 const envelope = core.readNativeEnvelope(Uint8Array.from(nativeBytes));
+const matrixBytes = [
+  ...zipSync({
+    'content.json': readFileSync('fixtures/native-matrix.json'),
+    'resources/demo.bin': Uint8Array.of(0, 255),
+  }),
+];
+const matrixModel = core.readNativeEnvelope(Uint8Array.from(matrixBytes));
+const matrices = core.projectNativeMatrices(matrixModel);
 const summarizeIdentities = (index) => ({
   identities: index.identities,
   references: index.references,
@@ -55,6 +64,10 @@ const expected = {
   envelope: summarizeEnvelope(envelope),
   identities: summarizeIdentities(core.indexNativeIdentities(envelope)),
   identityComparison: core.compareNativeTopicIdentities(envelope, envelope),
+  matrices,
+  matrixTransport: core.parseNativeMatrixTransport(
+    JSON.stringify(core.createNativeMatrixTransport(matrixModel, matrices[0])),
+  ),
 };
 const bundle = await build({
   stdin: {
@@ -71,7 +84,9 @@ const bundle = await build({
         const svg = await api.createSvgBlob(legacy).blob.text();
         const native = await api.readNativeXMindBlob(new Blob([Uint8Array.from(${JSON.stringify(nativeBytes)})]));
         const envelope = root.readNativeEnvelope(native.originalBytes());
-        return {legacy,pmd,asset,imported,svg,native:(${summarizeNative.toString()})(native),envelope:(${summarizeEnvelope.toString()})(envelope),identities:(${summarizeIdentities.toString()})(root.indexNativeIdentities(envelope)),identityComparison:root.compareNativeTopicIdentities(envelope,envelope)};
+        const matrixModel = root.readNativeEnvelope(Uint8Array.from(${JSON.stringify(matrixBytes)}));
+        const matrices = root.projectNativeMatrices(matrixModel);
+        return {legacy,pmd,asset,imported,svg,native:(${summarizeNative.toString()})(native),envelope:(${summarizeEnvelope.toString()})(envelope),identities:(${summarizeIdentities.toString()})(root.indexNativeIdentities(envelope)),identityComparison:root.compareNativeTopicIdentities(envelope,envelope),matrices,matrixTransport:root.parseNativeMatrixTransport(JSON.stringify(root.createNativeMatrixTransport(matrixModel,matrices[0])))};
       })();`,
     resolveDir: resolveDirectory,
   },

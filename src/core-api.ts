@@ -78,6 +78,21 @@ export const coreApiVersion = applicationVersion;
 export { readNativeXMind, NativeReadError } from './adapters/xmind/native-reader.js';
 export { readNativeEnvelope } from './adapters/xmind/native-envelope.js';
 export {
+  NATIVE_MATRIX_STRUCTURE,
+  projectNativeMatrices,
+  createNativeMatrixTransport,
+  parseNativeMatrixTransport,
+} from './adapters/xmind/native-matrix.js';
+export type {
+  NativeMatrix,
+  NativeMatrixColumn,
+  NativeMatrixRow,
+  NativeMatrixCell,
+  NativeMatrixSlot,
+  NativeMatrixTransport,
+  MatrixDiagnostic,
+} from './adapters/xmind/native-matrix.js';
+export {
   indexNativeIdentities,
   compareNativeTopicIdentities,
 } from './adapters/xmind/native-identities.js';

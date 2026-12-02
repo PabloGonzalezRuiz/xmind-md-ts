@@ -21,3 +21,5 @@ Conservar IDs, orden, títulos, notas, estilos, marcadores, extensiones, recurso
 MATRIX-01: modelo y códec probado contra fixture sintético, después muestra privada. MATRIX-02: tabla accesible con encabezados y primera columna, estilos y marcadores fieles, reutilización de utilidades TreeTable sin cambiar su semántica; comparación visual con 92.Reglas. MATRIX-03: round-trip de cuatro matrices y guardado Desktop; cotejar recursos, IDs, asociaciones, notas y estilo efectivo. Motor posterior: keep/consume, prioridades, procedimientos desactivados no ejecutables. No afirmar reversibilidad de archivo completo hasta validar empaquetado y Desktop.
 
 Estado: diseño inicial documentado, implementación y pruebas pendientes. No confundir autorización de desarrollo con resultado probado.
+
+Actualización 03-12-2026: implementación experimental de proyección y transporte JSON en [06.4](../../native-matrix.md). No equivale al cierre de Matrix-03, a una sintaxis PMD estable ni a un archivo reescrito validado en Desktop.
