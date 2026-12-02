@@ -310,6 +310,12 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
   if (!topics.length) fail('PMD_ROOT', 1, 'Missing root');
   const byId = new Map(topics.map((topic) => [topic.id, topic]));
   for (const topic of topics) {
+    if (
+      topic.properties.parent !== undefined &&
+      byId.get(topic.parent!)?.properties.id !== topic.parent
+    ) {
+      fail('PMD_PARENT', topic.line, 'Explicit parent must reference an explicit topic ID');
+    }
     const seen = new Set([topic.id]);
     let parent = topic.parent;
     while (parent !== null) {

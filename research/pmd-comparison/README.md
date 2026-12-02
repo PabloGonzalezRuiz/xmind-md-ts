@@ -12,11 +12,11 @@ Esta entrega no requiere modificar AstroXmind ni XMind. Permite inspeccionar el 
 
 | Nodo | ID | Padre | Contenido que debe aparecer en la proyección |
 |---|---|---|---|
-| Laboratorio PMD | `root` | — | Párrafo con negrita y cursiva; directiva TreeTable conservada en sintaxis |
-| Concepto | `concept` | `root` | Lista que empieza en 3, sublista, enlace al ejemplo y nota independiente |
-| Ejemplo | `example` | `root` | Tabla con alineación izquierda/derecha y cita enriquecida |
+| Laboratorio PMD | `root` | — | Párrafo con negrita y cursiva; TreeTable tipada y rol `legal.document_title` |
+| Concepto | `concept` | `root` | Lista desde 3, nota y enlace; etiqueta, marcador, tarea y override de tamaño |
+| Ejemplo | `example` | `root` | Tabla alineada, cita enriquecida y referencia visual de catálogo |
 
-Las dos referencias al nodo `example` corresponden a las líneas 21 (contenido) y 24 (nota). La relación global `relation` se conserva en la sintaxis. El contenido estructurado y las propiedades declarativas todavía son dos capas separadas: no es aún el IR convergente final ni un archivo XMind.
+Las referencias Markdown al nodo `example` corresponden a las líneas 27 (contenido) y 30 (nota), además del enlace tipado declarado en el tema. La relación global `relation` se conserva en el árbol ensamblado. El nuevo campo `normalized` reúne el árbol, anotaciones, enlaces, recursos, grupos, TreeTable y declaraciones de estilo; el laboratorio valida su hoja y activos contra las definiciones del esquema convergente de contenido. Es un borrador de IR, no una versión estable del contrato ni un archivo XMind. La resolución efectiva del catálogo y la conformidad diferencial quedan pendientes.
 
 Para reproducir en Node 24, desde la raíz de la rama:
 

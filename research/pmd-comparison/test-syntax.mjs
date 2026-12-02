@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { parsePmdSyntax } from '../../dist/src/pmd/syntax.js';
 import { collectPmdContentReferences } from '../../dist/src/pmd/content.js';
 import { parsePmdDraft } from '../../dist/src/pmd/index.js';
+import Ajv2020 from 'ajv2020/dist/2020.js';
 const cases = JSON.parse(readFileSync('research/pmd-comparison/cases.json','utf8'));
 const rows = cases.map(c=>{
  try { const syntax=parsePmdSyntax(c.source,'maps/shared.pmd.md'); return {id:c.id,accepted:true,syntax}; }
@@ -30,3 +31,16 @@ assert.deepEqual(images.topics[0].content.map(b=>b.alt),['Image','Other']);
 const previewPath='research/pmd-comparison/preview.pmd.md';
 const preview=parsePmdDraft(readFileSync(previewPath,'utf8'),previewPath);
 assert.deepEqual(preview,JSON.parse(readFileSync('research/pmd-comparison/preview.expected.json','utf8')));
+const schema=JSON.parse(readFileSync('research/ir-comparison/convergence/content.schema.json','utf8'));
+const ajv=new Ajv2020({strict:false,allErrors:true});
+const validateSheet=ajv.compile({$defs:schema.$defs,$ref:'#/$defs/sheet'});
+const validateAsset=ajv.compile({$defs:schema.$defs,$ref:'#/$defs/asset'});
+for(const draft of [...projected.filter(row=>row.accepted).map(row=>row.draft),preview]) {
+ assert(validateSheet(draft.normalized.sheet),JSON.stringify(validateSheet.errors));
+ for(const asset of draft.normalized.assets) assert(validateAsset(asset),JSON.stringify(validateAsset.errors));
+}
+const annotation=projected.find(row=>row.id==='P20').draft.normalized.sheet.root.children[0].annotations;
+assert.equal(annotation.labels[0].text,'Important');
+assert.deepEqual(annotation.markers[0],{id:'m1',group:'priority',value:1});
+assert.equal(annotation.task.progress,25);
+assert.deepEqual(preview.normalized.sheet.root.structure,{type:'treeTable',rows:[['concept','example']]});
