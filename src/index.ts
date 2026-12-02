@@ -74,9 +74,5 @@ export type {
   SvgExportResult,
 } from './adapters/svg/svg-adapter.js';
 
-export {
-  CONVERGENCE_PROFILE,
-  ConvergenceError,
-  importConvergentIr,
-} from './convergence/index.js';
+export { CONVERGENCE_PROFILE, ConvergenceError, importConvergentIr } from './convergence/index.js';
 export type { ConvergenceOptions, ConvergenceResult } from './convergence/index.js';
