@@ -10,14 +10,17 @@ for(const file of ['convergence-content-results.json','convergence-style-results
  for(const [engine,candidate] of Object.entries(data)){
   const source=candidate.legacySource,rows=auditFields(source,candidate);
   assert(rows.length>0);
-  assert(!rows.some(r=>r.status==='missing'||r.status==='mismatch'),JSON.stringify(rows.filter(r=>r.status==='missing'||r.status==='mismatch')));
+  assert(!rows.some(r=>r.status==='missing'||r.status==='mismatch'||r.status==='snapshotOnly'),JSON.stringify(rows.filter(r=>r.status==='missing'||r.status==='mismatch'||r.status==='snapshotOnly')));
   const counts={equal:0,transformed:0,snapshotOnly:0,missing:0,mismatch:0};
   rows.forEach(r=>counts[r.status]++);
   reports.push({file,engine,counts,rows});
+  const withoutSnapshot=JSON.parse(JSON.stringify(candidate));delete withoutSnapshot.legacySource;
+  assert.deepEqual(auditFields(source,withoutSnapshot),rows);
   const altered=JSON.parse(JSON.stringify(candidate));altered.sheets[0].root.title='__CORRUPTED__';
   assert(auditFields(source,altered).some(r=>r.status==='mismatch'&&r.source.at(-1)==='title'));
  }
 }
+assert.equal(reports.reduce((n,r)=>n+Object.values(r.counts).reduce((a,b)=>a+b,0),0),406);
 const py=load('baselines/python/examples/ir/tree_table.json');
 py.sheet.root_topic.content.push({type:'paragraph',text:'audit',unknown_future_field:{sentinel:'unique'}});
 py.sheet.root_topic.links.push({id:'link-audit',kind:'web',target:'https://example.org',title:'Example'});

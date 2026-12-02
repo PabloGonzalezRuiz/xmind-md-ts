@@ -92,18 +92,9 @@ export function auditFields(source:Obj,candidate:Obj):Entry[]{
  const assets=at(source,['assets']);
  if(record(assets)){const keys=Object.keys(assets);if(!keys.length)check(['assets'],['assets'],()=>[]);keys.forEach((k,i)=>{const s=['assets',k],d=['assets',i];fields(s,d,['kind','name','size','sha256','metadata']);check([...s,'path'],[...d,'uri']);check([...s,'mime_type'],[...d,'mediaType']);});}
  else array(['assets'],['assets'],(s,d)=>fields(s,d,['id','uri','mediaType','alt','title']));
- // The content profile does not yet resolve styles; report its definitions as snapshot-only.
- // In the style profile external definitions may add entries, so compare document entries individually.
- if(record(canonical.styleDefinitions)){
-  if(py){
-   for(const [src,dst] of [['styles','named'],['style_sets','sets']]){
-    const v=at(source,[src]);if(record(v)){
-     if(Object.keys(v).length===0){const actual=at(canonical,['styleDefinitions',dst]);if(record(actual)){covered.add(key([src]));out.push({source:[src],destination:['styleDefinitions',dst],status:'transformed',reason:'Empty document declarations; effective definitions may include external entries'});}}
-     else for(const k of Object.keys(v))check([src,k],['styleDefinitions',dst,k]);
-    }
-   }
-  }else check(['styleSets'],['styleDefinitions','sets']);
- }
+ // Compare original declarations exactly, not the effective external configuration.
+ if(py){check(['styles'],['styleDefinitions','named']);check(['style_sets'],['styleDefinitions','sets']);}
+ else check(['styleSets'],['styleDefinitions','sets']);
  for(const s of leaves(source))if(!covered.has(key(s))){
   const v=at(source,s),saved=at(candidate,['legacySource',...s]);out.push({source:s,status:equal(v,saved)?'snapshotOnly':'missing',reason:'No explicit canonical correspondence in this audit'});
  }

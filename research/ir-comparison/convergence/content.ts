@@ -11,7 +11,7 @@ type Block = { type: string; [key: string]: Json };
 type Asset = { id: string; uri: string; kind: string; [key: string]: Json };
 type Topic = Candidate['sheets'][number]['root'];
 type RichTopic = Omit<Topic, 'children'> & { children: RichTopic[]; content: Block[]; annotations: Obj; resources: Obj; extensions?: Obj; source?: Obj; layout?: Obj; style?: Obj };
-export type RichCandidate = Omit<Candidate, 'profile' | 'sheets'> & { profile: 'convergence-content-draft'; sheets: { id: string; title: string; root: RichTopic; metadata?: Obj; layout?: Obj; settings?: Obj; defaultStyleSetId?: string; relationships: Relationship[]; boundaries: Group[]; summaries: Group[] }[]; assets: Asset[]; document: Obj };
+export type RichCandidate = Omit<Candidate, 'profile' | 'sheets'> & { profile: 'convergence-content-draft'; sheets: { id: string; title: string; root: RichTopic; metadata?: Obj; layout?: Obj; settings?: Obj; defaultStyleSetId?: string; relationships: Relationship[]; boundaries: Group[]; summaries: Group[] }[]; assets: Asset[]; document: Obj; styleDefinitions: Obj };
 
 function obj(v: Json | undefined): Obj {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error('Expected object');
@@ -126,6 +126,8 @@ export function migrateContent(input: Obj): RichCandidate {
   const sheet=obj(input.sheet);
   const root=visit(topology.sheets[0]!.root,obj(py?sheet.root_topic:sheet.rootTopic));
   const groups=normalizeGroups(input,register);
+  // Preserve editable document declarations before resolution, independently of the snapshot.
+  const styleDefinitions:Obj=py?{named:obj(input.styles),sets:obj(input.style_sets)}:{sets:arr(input.styleSets)};
   for(const use of uses) {
     const a=declaredAssets.get(use.id);
     if(!a) throw Error('Missing asset: '+use.id);
@@ -133,5 +135,5 @@ export function migrateContent(input: Obj): RichCandidate {
     if(use.kind && a.kind==='unspecified') a.kind=use.kind;
   }
   for(const target of topicLinks) if(!topicIds.has(target)) throw Error('Unresolved inline topic link: '+target);
-  return JSON.parse(JSON.stringify({...topology,profile:'convergence-content-draft',sheets:[{...topology.sheets[0],root,...groups,...copyFields(sheet,['metadata','layout','settings','defaultStyleSetId'])}],assets:[...declaredAssets.values()],document:py?copyFields(input,['title','metadata']):copyFields(obj(input.document),['title','source','metadata'])})) as RichCandidate;
+  return JSON.parse(JSON.stringify({...topology,profile:'convergence-content-draft',sheets:[{...topology.sheets[0],root,...groups,...copyFields(sheet,['metadata','layout','settings','defaultStyleSetId'])}],assets:[...declaredAssets.values()],styleDefinitions,document:py?copyFields(input,['title','metadata']):copyFields(obj(input.document),['title','source','metadata'])})) as RichCandidate;
 }

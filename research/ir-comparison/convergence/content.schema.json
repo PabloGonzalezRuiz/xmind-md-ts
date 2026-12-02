@@ -10,7 +10,8 @@
     "sheets",
     "legacySource",
     "assets",
-    "document"
+    "document",
+    "styleDefinitions"
   ],
   "properties": {
     "profile": {
@@ -53,6 +54,24 @@
           "type": "string"
         },
         "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "styleDefinitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sets"
+      ],
+      "properties": {
+        "sets": {
+          "type": [
+            "object",
+            "array"
+          ]
+        },
+        "named": {
           "type": "object"
         }
       }

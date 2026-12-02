@@ -50,7 +50,7 @@ export function migrateStyles(input:Obj,resolveTs:Resolver,options:{external?:Ob
     const globalDefaults=opt(metadata.style_defaults),system=options.defaults??{};
     const globalSet=metadata.style_set===null||metadata.style_set===undefined?undefined:text(metadata.style_set);
     if(globalSet&&!Object.hasOwn(sets,globalSet))throw Error('Missing style set: '+globalSet);
-    definitions={sets,named,globalDefaults,systemDefaults:system,...(globalSet?{globalSet}:{})};
+    definitions={...candidate.styleDefinitions,effectiveSets:sets,effectiveNamed:named,globalDefaults,systemDefaults:system,...(globalSet?{globalSet}:{})};
     function resolve(id:string,target:string,path:string,state:Obj,inherited?:string):string|undefined {
       const setId=typeof state.style_set==='string'&&state.style_set?state.style_set:inherited??globalSet;
       const ref=typeof state.ref==='string'&&state.ref?state.ref:undefined;
@@ -100,7 +100,7 @@ export function migrateStyles(input:Obj,resolveTs:Resolver,options:{external?:Ob
   } else {
     if(options.external||options.defaults)throw Error('External Python style config not applicable to TS');
     const sheet=obj(input.sheet);
-    definitions={sets:input.styleSets!,mapDefaults:opt(sheet.settings).styleDefaults??{},...(sheet.defaultStyleSetId!==undefined?{globalSet:sheet.defaultStyleSetId}:{})};
+    definitions={...candidate.styleDefinitions,mapDefaults:opt(sheet.settings).styleDefaults??{},...(sheet.defaultStyleSetId!==undefined?{globalSet:sheet.defaultStyleSetId}:{})};
     // Keep declarations independently from resolved values. Actual resolution uses the pinned TS implementation.
     function declared(id:string,target:string,path:string,state:Obj,inherited?:string){
       const set=typeof state.setId==='string'?state.setId:inherited;
