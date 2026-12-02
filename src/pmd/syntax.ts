@@ -147,14 +147,22 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
   if (metadata.catalog !== undefined) {
     const catalog = mapping(metadata.catalog, 2);
     keys(catalog, ['id', 'version'], 2);
-    if (!catalog.id || !catalog.version || typeof catalog.id !== 'string' || typeof catalog.version !== 'string') {
+    if (
+      !catalog.id ||
+      !catalog.version ||
+      typeof catalog.id !== 'string' ||
+      typeof catalog.version !== 'string'
+    ) {
       fail('PMD_CATALOG', 2, 'Catalog identity and version required');
     }
   }
   if (metadata.inheritance !== undefined) {
     const inheritance = mapping(metadata.inheritance, 2);
     keys(inheritance, ['mode'], 2);
-    if (inheritance.mode !== undefined && !['catalog', 'none'].includes(String(inheritance.mode))) {
+    if (
+      inheritance.mode !== undefined &&
+      !['catalog', 'none'].includes(String(inheritance.mode))
+    ) {
       fail('PMD_INHERITANCE', 2, 'Unknown inheritance mode');
     }
   }
@@ -176,7 +184,12 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
     const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(raw);
     if (fence) {
       current!.content.push(raw);
-      if (marker && marker[1]![0] === fence.char && marker[1]!.length >= fence.length && !marker[2]!.trim()) {
+      if (
+        marker &&
+        marker[1]![0] === fence.char &&
+        marker[1]!.length >= fence.length &&
+        !marker[2]!.trim()
+      ) {
         fence = undefined;
       }
       continue;
@@ -198,18 +211,32 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
       counts.set(countKey, ordinal);
       const id =
         properties.id === undefined
-          ? 'auto-' + createHash('sha256').update([path, ...route, String(ordinal)].join('\0')).digest('hex').slice(0, 16)
+          ? 'auto-' +
+            createHash('sha256')
+              .update([path, ...route, String(ordinal)].join('\0'))
+              .digest('hex')
+              .slice(0, 16)
           : identifier(properties.id, line);
       if (ids.has(id)) fail('PMD_DUPLICATE_ID', line, id);
       ids.add(id);
-      const parent = properties.parent === undefined ? inferred?.topic.id ?? null : identifier(properties.parent, line);
+      const parent =
+        properties.parent === undefined
+          ? (inferred?.topic.id ?? null)
+          : identifier(properties.parent, line);
       if (level === 1 && parent !== null) fail('PMD_PARENT', line, 'Root cannot have a parent');
       const kind = properties.kind ?? 'attached';
-      if (typeof kind !== 'string' || !['attached', 'detached', 'callout', 'summary'].includes(kind) || (level === 1 && kind !== 'attached')) {
+      if (
+        typeof kind !== 'string' ||
+        !['attached', 'detached', 'callout', 'summary'].includes(kind) ||
+        (level === 1 && kind !== 'attached')
+      ) {
         fail('PMD_KIND', line, 'Invalid topic kind');
       }
       for (const field of ['role', 'style_ref']) {
-        if (properties[field] !== undefined && (typeof properties[field] !== 'string' || !properties[field] || !metadata.catalog)) {
+        if (
+          properties[field] !== undefined &&
+          (typeof properties[field] !== 'string' || !properties[field] || !metadata.catalog)
+        ) {
           fail('PMD_CATALOG_REFERENCE', line, field);
         }
       }
@@ -247,7 +274,10 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
           keys(properties, topicKeys, line);
           pending = properties;
         } else {
-          const allowed = name === 'pmd-relationship' ? ['id', 'source', 'target', 'title', 'style', 'extensions'] : ['id', 'topics', 'title', 'style', 'extensions'];
+          const allowed =
+            name === 'pmd-relationship'
+              ? ['id', 'source', 'target', 'title', 'style', 'extensions']
+              : ['id', 'topics', 'title', 'style', 'extensions'];
           keys(properties, allowed, line);
           globals.push({ name, line, properties });
         }
@@ -278,7 +308,11 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
     if (topic.properties.structure !== undefined) {
       const structure = mapping(topic.properties.structure, topic.line);
       keys(structure, ['type', 'rows'], topic.line);
-      if (structure.type !== 'tree_table' || !Array.isArray(structure.rows) || !structure.rows.length) {
+      if (
+        structure.type !== 'tree_table' ||
+        !Array.isArray(structure.rows) ||
+        !structure.rows.length
+      ) {
         fail('PMD_STRUCTURE', topic.line, 'Invalid tree table');
       }
       const cells = new Set<string>();
@@ -288,7 +322,11 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
         if (!Array.isArray(r.cells) || !r.cells.length) fail('PMD_STRUCTURE', topic.line, 'Empty row');
         for (const cell of r.cells) {
           const id = identifier(cell, topic.line);
-          if (cells.has(id) || byId.get(id)?.parent !== topic.id || byId.get(id)?.properties.id !== id) {
+          if (
+            cells.has(id) ||
+            byId.get(id)?.parent !== topic.id ||
+            byId.get(id)?.properties.id !== id
+          ) {
             fail('PMD_STRUCTURE', topic.line, 'Invalid cell reference');
           }
           cells.add(id);
@@ -303,7 +341,10 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
     const id = identifier(entity.properties.id, entity.line);
     if (ids.has(id)) fail('PMD_DUPLICATE_ID', entity.line, id);
     ids.add(id);
-    const refs = entity.name === 'pmd-relationship' ? [entity.properties.source, entity.properties.target] : entity.properties.topics;
+    const refs =
+      entity.name === 'pmd-relationship'
+        ? [entity.properties.source, entity.properties.target]
+        : entity.properties.topics;
     if (!Array.isArray(refs) || !refs.length || new Set(refs).size !== refs.length) {
       fail('PMD_REFERENCE', entity.line, 'Invalid references');
     }
