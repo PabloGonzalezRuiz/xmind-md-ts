@@ -66,6 +66,17 @@ jobs:
         working-directory: baselines/typescript
         run: npm run verify
 
+      - name: Runtime probes Python
+        run: python research/ir-comparison/runtime_python.py
+
+      - name: Runtime probes TypeScript
+        run: |
+          cp research/ir-comparison/runtime_ts.mjs runtime_ts.mjs
+          node runtime_ts.mjs
+
+      - name: Compare runtime and native output
+        run: python research/ir-comparison/runtime_compare.py
+
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -74,4 +85,8 @@ jobs:
           path: |
             ir-comparison.json
             python-regression.xml
+            python-runtime.json
+            typescript-runtime.json
+            runtime-comparison.json
+            '*.xmind'
           if-no-files-found: warn
