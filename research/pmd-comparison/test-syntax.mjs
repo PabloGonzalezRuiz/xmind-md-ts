@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { parsePmdSyntax } from '../../dist/src/pmd/syntax.js';
+const cases = JSON.parse(readFileSync('research/pmd-comparison/cases.json','utf8'));
+const rows = cases.map(c=>{
+ try { const syntax=parsePmdSyntax(c.source,'maps/shared.pmd.md'); return {id:c.id,accepted:true,syntax}; }
+ catch(e){ return {id:c.id,accepted:false,code:e.code,message:e.message,line:e.line}; }
+});
+writeFileSync('pmd-syntax.json',JSON.stringify(rows,null,2));
+// P18 is a Markdown inline reference: semantic content validation belongs to 04C.3.
+for(const c of cases.filter(c=>c.id!=='P18')) assert.equal(rows.find(r=>r.id===c.id).accepted,c.accept,c.id);
+const p=rows.find(r=>r.id==='P06').syntax;
+assert.equal(p.topics.find(t=>t.id==='child').parent,'parent');
+assert.equal(rows.find(r=>r.id==='P17').syntax.topics.length,1);
+assert.deepEqual(rows.find(r=>r.id==='P14').syntax.topics[0].properties.structure.rows,[{cells:['a','b']}]);
