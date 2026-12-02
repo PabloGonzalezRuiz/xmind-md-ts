@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -81,7 +82,7 @@ export type PmdBlock =
   | (Omit<Extract<ContentBlock, { type: 'quote' }>, 'blocks'> & { blocks: PmdBlock[] })
   | Extract<ContentBlock, { type: 'code' | 'image' | 'thematicBreak' }>;
 
-function canonicalBlocks(blocks: ContentBlock[]): PmdBlock[] {
+function canonicalBlocks(blocks: ContentBlock[], assetIds: Map<string, string>): PmdBlock[] {
   return blocks.map((block): PmdBlock => {
     switch (block.type) {
       case 'paragraph':
@@ -101,17 +102,19 @@ function canonicalBlocks(blocks: ContentBlock[]): PmdBlock[] {
       case 'list':
         return {
           ...block,
-          items: block.items.map(({ blocks }) => ({ blocks: canonicalBlocks(blocks) })),
+          items: block.items.map(({ blocks }) => ({ blocks: canonicalBlocks(blocks, assetIds) })),
         };
       case 'table':
         return {
           ...block,
           rows: block.rows.map((row) => ({
-            cells: row.cells.map(({ blocks }) => ({ blocks: canonicalBlocks(blocks) })),
+            cells: row.cells.map(({ blocks }) => ({ blocks: canonicalBlocks(blocks, assetIds) })),
           })),
         };
       case 'quote':
-        return { ...block, blocks: canonicalBlocks(block.blocks) };
+        return { ...block, blocks: canonicalBlocks(block.blocks, assetIds) };
+      case 'image':
+        return { ...block, assetId: assetIds.get(block.assetId)! };
       default:
         return block;
     }
@@ -141,14 +144,30 @@ export function projectPmdContent(
       fragments.push({ source: note.text, lineAt: (line) => note.line + line });
   }
   const projected = projectMarkdownFragments(fragments, sourcePath);
+  // Match the reference URI-based UUIDv5 identity, independent of discovery order.
+  const assetIds = new Map(
+    projected.assets.map((asset) => {
+      const bytes = createHash('sha1')
+        .update(Buffer.from('6ba7b8119dad11d180b400c04fd430c8', 'hex'))
+        .update(asset.uri)
+        .digest();
+      bytes[6] = (bytes[6]! & 0x0f) | 0x50;
+      return [asset.id, `asset_${bytes.toString('hex').slice(0, 16)}`];
+    }),
+  );
   let index = 0;
   const topics = syntax.topics.map((topic) => ({
     id: topic.id,
-    content: canonicalBlocks(projected.content[index++]!),
+    content: canonicalBlocks(projected.content[index++]!, assetIds),
     notes: topic.notes.map((note) => ({
       line: note.line,
-      blocks: canonicalBlocks(projected.content[index++]!),
+      blocks: canonicalBlocks(projected.content[index++]!, assetIds),
     })),
   }));
-  return { profile: 'pmd-content-projection-draft', topics, assets: projected.assets, references };
+  return {
+    profile: 'pmd-content-projection-draft',
+    topics,
+    assets: projected.assets.map((asset) => ({ ...asset, id: assetIds.get(asset.id)! })),
+    references,
+  };
 }

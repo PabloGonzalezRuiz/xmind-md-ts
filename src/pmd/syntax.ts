@@ -145,6 +145,9 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
   for (const field of ['metadata', 'extensions']) {
     if (metadata[field] !== undefined) mapping(metadata[field], 2);
   }
+  if (metadata.extensions !== undefined && Object.hasOwn(mapping(metadata.extensions, 2), 'pmd')) {
+    fail('PMD_EXTENSION_RESERVED', 2, 'extensions.pmd is reserved');
+  }
   if (metadata.catalog !== undefined) {
     const catalog = mapping(metadata.catalog, 2);
     keys(catalog, ['id', 'version'], 2);
@@ -160,7 +163,11 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
   if (metadata.inheritance !== undefined) {
     const inheritance = mapping(metadata.inheritance, 2);
     keys(inheritance, ['mode'], 2);
-    if (inheritance.mode !== undefined && !['catalog', 'none'].includes(String(inheritance.mode))) {
+    if (
+      inheritance.mode !== undefined &&
+      inheritance.mode !== 'catalog' &&
+      inheritance.mode !== 'none'
+    ) {
       fail('PMD_INHERITANCE', 2, 'Unknown inheritance mode');
     }
   }

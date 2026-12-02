@@ -39,3 +39,7 @@ node research/pmd-comparison/test-syntax.mjs
 ```
 
 `preview.mjs` solo lee el fichero y emite JSON por stdout; no modifica el original. Si encuentra contenido no representable, devuelve un diagnóstico y código de salida distinto de cero. No es una API pública publicada.
+
+## 04C.4 — Conformidad diferencial
+
+[Informe y reproducción](04c4.md). El laboratorio cruza 39 casos contra Python fijado, con 1.709 comparaciones iguales, 71 diferencias declaradas y sin discrepancias no clasificadas. Incluye seis mutaciones negativas que demuestran el rechazo de pérdidas de información. Los datos completos se conservan como artefacto `pmd-comparison-evidence` de Actions.

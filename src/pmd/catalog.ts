@@ -1,5 +1,8 @@
+import { createRequire } from 'node:module';
+import type { AnySchema } from 'ajv2020';
 import type { JsonValue } from '../../spec/ir-v1.types.js';
 import defaultCatalog from '../../spec/legacy/python-style-catalog.json' with { type: 'json' };
+import catalogSchema from '../../spec/legacy/python-style-catalog.schema.json' with { type: 'json' };
 import { PmdSyntaxError, type PmdSyntax } from './syntax.js';
 
 type Mapping = Record<string, JsonValue>;
@@ -74,12 +77,34 @@ function validateOverrides(value: Mapping, shape: Shape, path: string, line: num
   }
 }
 
+const require = createRequire(import.meta.url);
+const Ajv = require('ajv2020/dist/2020.js') as new (options: object) => {
+  compile(schema: AnySchema): ((input: unknown) => boolean) & { errors?: unknown };
+};
+const validateReferenceTopic = new Ajv({ strict: false, allErrors: true }).compile({
+  $defs: catalogSchema.$defs,
+  $ref: '#/$defs/topicProperties',
+} as AnySchema);
+
+function validateReferenceOverrides(value: Mapping, line: number): void {
+  // Whole-group null is a supported reset; the reference schema defines leaf constraints.
+  const checked = Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key, item === null ? {} : item]),
+  );
+  if (!validateReferenceTopic(checked))
+    bad(
+      line,
+      `Invalid reference catalog property: ${JSON.stringify(validateReferenceTopic.errors)}`,
+    );
+}
+
 /** Validate catalog declarations and preserve unresolved style inputs. No visual cascade is claimed. */
 export function projectPmdStyles(
   syntax: PmdSyntax,
   suppliedCatalog: unknown = defaultCatalog,
 ): PmdStyleProjection {
   const reference = record(syntax.metadata.catalog);
+  const referenceProfile = reference?.id === 'xmind-md.study' && reference.version === '1.0.0';
   const inheritance = record(syntax.metadata.inheritance)?.mode === 'none' ? 'none' : 'catalog';
   const roles = new Map<string, string | undefined>();
   const styles = new Set<string>();
@@ -95,6 +120,8 @@ export function projectPmdStyles(
     if (!Array.isArray(catalog.roles) || !Array.isArray(catalog.styles))
       bad(2, 'Catalog roles and styles must be lists');
     mergeShape(shape, record(catalog.defaults)?.topic);
+    const defaultTopic = record(record(catalog.defaults)?.topic);
+    if (referenceProfile && defaultTopic) validateReferenceOverrides(defaultTopic, 2);
     const applicable = (definition: Mapping, type: string) => {
       if (
         definition.applies_to !== undefined &&
@@ -109,6 +136,8 @@ export function projectPmdStyles(
       applicable(style, style.id);
       styles.add(style.id);
       mergeShape(shape, record(style.properties)?.topic);
+      const styleTopic = record(record(style.properties)?.topic);
+      if (referenceProfile && styleTopic) validateReferenceOverrides(styleTopic, 2);
     }
     for (const item of catalog.roles) {
       const role = record(item);
@@ -141,8 +170,10 @@ export function projectPmdStyles(
     if (overrides !== undefined) {
       const declared = record(overrides)!;
       const topicOverrides = record(declared.topic);
-      if (reference && topicOverrides)
-        validateOverrides(topicOverrides, shape, 'style_overrides.topic', topic.line);
+      if (reference && topicOverrides) {
+        if (referenceProfile) validateReferenceOverrides(topicOverrides, topic.line);
+        else validateOverrides(topicOverrides, shape, 'style_overrides.topic', topic.line);
+      }
       result.overrides = declared;
     }
     return result;

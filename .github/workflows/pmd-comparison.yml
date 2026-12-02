@@ -37,6 +37,12 @@ jobs:
       - run: python research/pmd-comparison/compare.py
       - name: Validate normalized PMD content and effective styles
         run: node research/pmd-comparison/test-syntax.mjs
+      - name: Compare semantic content against pinned Python reference
+        run: |
+          python research/pmd-comparison/differential-probe.py baselines/python
+          node research/pmd-comparison/differential-probe.mjs
+          python research/pmd-comparison/differential-check.py
+          python research/pmd-comparison/test-differential-gate.py
       - run: node research/pmd-comparison/preview.mjs > pmd-preview.json
       - uses: actions/upload-artifact@v4
         if: always()
