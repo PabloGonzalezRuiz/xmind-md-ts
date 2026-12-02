@@ -77,6 +77,12 @@ jobs:
       - name: Compare runtime and native output
         run: python research/ir-comparison/runtime_compare.py
 
+      - name: Candidate inbound topology migration
+        run: node research/ir-comparison/convergence/test-topology.mjs
+
+      - name: Validate candidate topology schema
+        run: python research/ir-comparison/convergence/check_schema.py
+
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -88,5 +94,6 @@ jobs:
             python-runtime.json
             typescript-runtime.json
             runtime-comparison.json
+            convergence-topology-results.json
             '*.xmind'
           if-no-files-found: warn
