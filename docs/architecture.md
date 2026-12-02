@@ -1,5 +1,10 @@
 # Arquitectura
 
+## Dirección vigente · TS-CORE · 02-12-2026
+
+[Hoja de ruta estratégica](ts-core-roadmap.md) y [laboratorio nativo XMind](research/xmind/README.md). Orden del usuario: conocimiento → CI → reutilización AstroXmind → parser PMD Python → núcleo/CLI → códec nativo → conformidad → integración no destructiva. TS-CORE-01 transferencia documental; TS-CORE-02 siguiente. TypeScript motor preferente, Python referencia, AstroXmind consumidor. Mantener restricciones de seguridad y publicación NO-GO; no fusionar ramas ni modificar catálogo privado. Este orden prevalece sobre prioridades históricas incompatibles; la arquitectura objetivo no es capacidad actual.
+
+
 ## 1. Objetivo
 
 Transformar Markdown enriquecido en mapas mentales mediante un compilador modular. XMind es el primer destino, no el modelo interno.

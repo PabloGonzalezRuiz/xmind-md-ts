@@ -1,5 +1,10 @@
 # XMind MD TS
 
+## Dirección vigente · TS-CORE · 02-12-2026
+
+[Hoja de ruta estratégica](docs/ts-core-roadmap.md) y [laboratorio nativo XMind](docs/research/xmind/README.md). Orden del usuario: conocimiento → CI → reutilización AstroXmind → parser PMD Python → núcleo/CLI → códec nativo → conformidad → integración no destructiva. TS-CORE-01 transferencia documental; TS-CORE-02 siguiente. TypeScript motor preferente, Python referencia, AstroXmind consumidor. Mantener restricciones de seguridad y publicación NO-GO; no fusionar ramas ni modificar catálogo privado. Este orden prevalece sobre prioridades históricas incompatibles; la arquitectura objetivo no es capacidad actual.
+
+
 **XMind MD TS** es una herramienta de línea de comandos (CLI) que convierte documentos Markdown enriquecidos en mapas mentales XMind, JSON y SVG. Utiliza un modelo interno neutral y versionado (IR) para separar la autoría Markdown de los formatos de salida.
 
 **Alcance del paquete:** distribución CLI exclusivamente. El paquete no ofrece una API JavaScript/TypeScript pública para importación desde otras aplicaciones.

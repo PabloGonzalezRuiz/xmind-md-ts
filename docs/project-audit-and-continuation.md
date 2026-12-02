@@ -1,5 +1,10 @@
 # Auditoría del proyecto y registro de continuidad
 
+## Dirección vigente · TS-CORE · 02-12-2026
+
+[Hoja de ruta estratégica](ts-core-roadmap.md) y [laboratorio nativo XMind](research/xmind/README.md). Orden del usuario: conocimiento → CI → reutilización AstroXmind → parser PMD Python → núcleo/CLI → códec nativo → conformidad → integración no destructiva. TS-CORE-01 transferencia documental; TS-CORE-02 siguiente. TypeScript motor preferente, Python referencia, AstroXmind consumidor. Mantener restricciones de seguridad y publicación NO-GO; no fusionar ramas ni modificar catálogo privado. Este orden prevalece sobre prioridades históricas incompatibles; la arquitectura objetivo no es capacidad actual.
+
+
 > Documento operativo para recuperar el estado del proyecto sin depender del historial de los chats. Se debe leer junto con docs/ai-master-prompt.md y docs/technical-audit-2026-11-11.md.
 
 ## 0. Identificación de la auditoría
