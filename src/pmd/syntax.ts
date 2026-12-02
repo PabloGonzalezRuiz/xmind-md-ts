@@ -159,10 +159,7 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
   if (metadata.inheritance !== undefined) {
     const inheritance = mapping(metadata.inheritance, 2);
     keys(inheritance, ['mode'], 2);
-    if (
-      inheritance.mode !== undefined &&
-      !['catalog', 'none'].includes(String(inheritance.mode))
-    ) {
+    if (inheritance.mode !== undefined && !['catalog', 'none'].includes(String(inheritance.mode))) {
       fail('PMD_INHERITANCE', 2, 'Unknown inheritance mode');
     }
   }
@@ -308,25 +305,18 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
     if (topic.properties.structure !== undefined) {
       const structure = mapping(topic.properties.structure, topic.line);
       keys(structure, ['type', 'rows'], topic.line);
-      if (
-        structure.type !== 'tree_table' ||
-        !Array.isArray(structure.rows) ||
-        !structure.rows.length
-      ) {
+      if (structure.type !== 'tree_table' || !Array.isArray(structure.rows) || !structure.rows.length) {
         fail('PMD_STRUCTURE', topic.line, 'Invalid tree table');
       }
       const cells = new Set<string>();
       for (const row of structure.rows) {
         const r = mapping(row, topic.line);
         keys(r, ['cells'], topic.line);
-        if (!Array.isArray(r.cells) || !r.cells.length) fail('PMD_STRUCTURE', topic.line, 'Empty row');
+        if (!Array.isArray(r.cells) || !r.cells.length)
+          fail('PMD_STRUCTURE', topic.line, 'Empty row');
         for (const cell of r.cells) {
           const id = identifier(cell, topic.line);
-          if (
-            cells.has(id) ||
-            byId.get(id)?.parent !== topic.id ||
-            byId.get(id)?.properties.id !== id
-          ) {
+          if (cells.has(id) || byId.get(id)?.parent !== topic.id || byId.get(id)?.properties.id !== id) {
             fail('PMD_STRUCTURE', topic.line, 'Invalid cell reference');
           }
           cells.add(id);
