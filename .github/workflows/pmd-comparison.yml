@@ -1,0 +1,42 @@
+name: TS-CORE-04C PMD comparison
+on:
+  push:
+    branches: ['feature/aud-003-runtime-schema']
+    paths:
+      - 'research/pmd-comparison/**'
+      - '.github/workflows/pmd-comparison.yml'
+      - 'src/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: PabloGonzalezRuiz/xmind-md
+          ref: 29dd4712948b2db6d0a01bb767f017fcd6ea8cbd
+          path: baselines/python
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: python -m pip install './baselines/python[dev]'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: python research/pmd-comparison/probe.py
+      - run: node research/pmd-comparison/probe.mjs
+      - run: python research/pmd-comparison/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmd-comparison-evidence
+          path: pmd-*.json

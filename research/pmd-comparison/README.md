@@ -1,0 +1,2 @@
+# 04C.1 PMD baseline
+Python advanced revision 29dd4712948b2db6d0a01bb767f017fcd6ea8cbd, PMD specification blob c95bb2f94b5ecf3fc66d32681b8e97cadfb5a96b. 22 synthetic acceptance cases; full IR/error captured for both engines. TS uses legacy strict API intentionally, no PMD support claimed. Acceptance comparison only; semantic assertions and negative failure classification follow. No Python modifications. CI pending.
