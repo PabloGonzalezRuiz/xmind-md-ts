@@ -47,4 +47,6 @@ En Node: `exportSvgFile(ir, { outputPath })` y `exportXMindFile(ir, { outputPath
 
 ## Comprobaciones
 
-`npm run verify` incluye 196 pruebas, compilación, comprobación del bundle browser sin módulos Node, paridad de resultados legacy/PMD/IR/SVG, ejemplos y paquete instalado limpio. El paquete se importa por sus tres entradas públicas y se comprueban sus declaraciones desde un consumidor TypeScript externo. `npm run verify:browser -- --chrome` añade el ensayo en Chrome real de CI. No se declara éxito remoto hasta recuperar la ejecución.
+`npm run verify` incluye 196 pruebas, compilación, comprobación del bundle browser sin módulos Node, paridad de resultados legacy/PMD/IR/SVG, ejemplos y paquete instalado limpio. El paquete se importa por sus tres entradas públicas y se comprueban sus declaraciones desde un consumidor TypeScript externo. `npm run verify:browser -- --chrome` añade el ensayo en Chrome real de CI.
+
+**Cierre verificado (02-12-2026):** revisión `9fddc0d`, ocho workflows correctos; [CI Ubuntu/Windows y Chrome real](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46987292154), [distribución](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46987292230), [PMD diferencial](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46987292257) y [laboratorio experimental](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46987292165). TS-CORE-05 terminada; TS-CORE-06 sigue. No hay publicación npm ni integración productiva en AstroXmind.
