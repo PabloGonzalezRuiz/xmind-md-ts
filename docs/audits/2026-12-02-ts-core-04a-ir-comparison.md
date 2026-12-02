@@ -1,0 +1,25 @@
+# TS-CORE-04A — Comparación de contratos IR
+2026-12-02. Prioridad aprobada: comparar capacidades y comportamiento antes de elegir; la numeración de versiones no establece superioridad.
+## Evidencia estática
+Python: [esquema](https://github.com/PabloGonzalezRuiz/xmind-md/blob/architecture/pmd-ir-roadmap/docs/ir-schema.json) blob cb6c85652279cd4650da25aab43ae20e8882ca55; parser PMD y tests/test_pmd_parser.py. TS: [esquema](../../spec/ir-v1.schema.json) blob 6646a726914ea329b3c0a06c1792eef375699a33; src/styles/style-engine.ts, src/validation/semantic-validator.ts, src/markdown/parser.ts.
+| Capacidad | Python | TS | Propuesta provisional |
+|---|---|---|---|
+| Documento | metadata directa | document separado | preservar TS y mapear |
+| Jerarquía | kind, semantic_role, layout, structure | role, children | combinar |
+| TreeTable | referencias por ID | sin campo normalizado | incorporar Python |
+| Matrix nativa | no demostrada | no demostrada | contrato nuevo |
+| Anotaciones | IDs, marcadores estructurados, tareas | marcadores y etiquetas strings, notas bloques | combinar |
+| Recursos | tipo, ruta, SHA, tamaño, audio/adjuntos | URI, mediaType, alt/title | combinar |
+| Enlaces | colección con ID y kind | hyperlink único, enlaces inline | combinar |
+| Contenido | ecuaciones, raw, colspan/rowspan | citas con bloques, listas start, alineación, marcas inline | combinar |
+| Procedencia | líneas, heading/source_id | líneas y columnas por bloque | combinar |
+| Estilos | ref, overrides, resolved, catálogo PMD | sets extends, roles, trazabilidad por propiedad | conservar motor TS, evaluar semántica PMD |
+| Relaciones/grupos | ID y referencias | equivalentes más kind y posición en relaciones | combinar |
+| Validación | schema y reglas PMD | schema runtime y límites semánticos | combinar criterios |
+| Hojas | una | una | ampliar después sin pérdida silenciosa |
+
+## Matriz de pruebas obligatoria
+C01 mínimos y completos; C02 tipos/versiones/campos inválidos; C03 IDs estables y duplicados; C04 referencias adelantadas, ciclos, huérfanos y orden; C05 roles, estilos, herencia, null frente a ausencia, precedencia, trazabilidad; C06 TreeTable referencias, celdas y duplicados; C07 Matrix y hojas múltiples (bloqueadas hasta códec); C08 contenido anidado, listas start, tablas con celdas combinadas, ecuaciones/raw; C09 notas, tareas, etiquetas y marcadores con identidad; C10 recursos/adjuntos/audio, hash y enlaces; C11 relaciones, límites y resúmenes; C12 posiciones de origen; C13 extensiones desconocidas y pérdida de información; C14 YAML estricto y directivas PMD; C15 determinismo y normalización semántica; C16 adaptación ida/vuelta con comparación de diferencias; C17 regresión de suites originales y CLI/paquete; C18 XMind Desktop apertura, edición, guardado y relectura (fase 06/07).
+Por cada caso registrar entrada, versión/SHA, resultado de esquema, parser, validador y adaptador separadamente; distinguir aprobado, rechazado esperado, no soportado y no ejecutado. No atribuir capacidad funcional por mera presencia de campo en schema. Comparar objetos normalizados sin ocultar pérdida; rechazar explícitamente conversiones no representables.
+## Decisión
+No hay ganador global demostrado. Evaluar una síntesis sobre el núcleo TS con adaptadores versionados para ambos contratos, sin alterar el IR existente ni asignar todavía versión de destino. Preservar fixtures y 129 pruebas históricas por plataforma. No fusionar ramas ni reemplazar modelos hasta resultados. Pruebas dinámicas pendientes; este documento es análisis estático, no certificación.
