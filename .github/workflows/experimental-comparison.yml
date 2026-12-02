@@ -1,0 +1,40 @@
+name: TS-CORE-04D experimental comparison
+on:
+  push:
+    branches: ['feature/aud-003-runtime-schema']
+    paths:
+      - 'research/experimental-comparison/**'
+      - '.github/workflows/experimental-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: tobyqin/xmindparser
+          ref: 86cb671c49b6212ed641b8cb225d659f4ca31bde
+          path: baselines/xmindparser
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci --prefix research/experimental-comparison --ignore-scripts --no-audit --no-fund
+      - run: node research/experimental-comparison/probe.mjs
+      - run: python research/experimental-comparison/probe.py baselines/xmindparser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experimental-comparison-evidence
+          path: |
+            research/experimental-comparison/report-*.json
+            research/experimental-comparison/synthetic.xmind

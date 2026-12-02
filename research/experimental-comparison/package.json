@@ -1,0 +1,12 @@
+{
+  "name": "xmind-experimental-comparison",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fast-check": "4.11.0",
+    "fflate": "0.8.3",
+    "jszip": "3.10.1",
+    "unist-util-select": "5.1.0"
+  }
+}

@@ -38,3 +38,5 @@ SDK: ADR confirma exportador ya integrado, no lector desde 2.2.0 y defecto addLa
 
 ## Selección laboratorio 04D.4
 Orden propuesto: L01 inventario y fijación de versiones/LICENCE; L02 ZIP (D-T05) comparar entradas/bytes, traversal, duplicados, límites y Node/navegador; L03 lector diferencial (D-T01) fixture sintético con tema/Matrix/referencias/recursos/opacos, registrar pérdidas; L04 reglas (D-T03/R01–R10) predicados tipados vs selector externo, sin scripts; L05 propiedades generativas (D-T04) semillas, contraejemplos e identidad; L06 XMindMark (D-T02) solo si no retrasa núcleo. Layout/delta/MCP diferidos a sus fases. Cada prueba registra versión, SHA, comandos, fixture, expectativas, resultado, duración y pérdidas. Ninguna prueba nueva ejecutada ni dependencia aprobada. Cierre 04D.3 documental, 04D.4 pendiente. Python solo lectura, no modificar motor ni catálogo privado.
+
+Actualización posterior: [04D.4 laboratorio ejecutado localmente](../../research/experimental-comparison/README.md); consultar el informe para el alcance parcial y decisiones. Ninguna dependencia productiva adoptada.
