@@ -75,7 +75,7 @@ node research/experimental-comparison/browser-vm.mjs
 | L04 reglas PMD vigentes | Seis comprobaciones semánticas correctas |
 | L05 identidad del IR candidato | 100 árboles generados, reordenados y revalidados tras JSON, semilla 42005 |
 
-La prueba UMD no sustituye al navegador real. El ejecutable Chromium local está incompleto; se incluye `browser.html` y un paso Chrome headless en Actions. Pendiente resultado remoto de este incremento.
+La prueba UMD no sustituye al navegador real. El ejecutable Chromium local está incompleto; el paso Chrome headless en Actions sí completó correctamente los dos cruces ZIP y verificó las dos entradas de cada cruce.
 
 **Hallazgo R01:** el resolvedor vigente combina propiedades independientes de reglas de igual prioridad y rechaza empates incompatibles; si tienen distinta prioridad dentro de la misma familia, se omite incluso una propiedad disjunta de la regla inferior. La regla deseada de precedencia por propiedad no es equivalente a este comportamiento. No alterar silenciosamente el perfil PMD ya validado; diseñar un perfil versionado y explícito en 06. El reset sin default mantiene ausencia y procedencia, pero no prueba el reset del tema XMind. Los predicados no reconocidos se rechazan.
 
@@ -84,10 +84,10 @@ La prueba UMD no sustituye al navegador real. El ejecutable Chromium local está
 | ID | Estado de investigación | Traslado obligatorio |
 |---|---|---|
 | L01 | Versiones, licencias directas, lockfile e inventario fijados | 09: seguridad/licencias transitivas antes de distribución |
-| L02 | Cruces Node y UMD correctos; navegador real pendiente de Actions | 06: elegir ZIP por portabilidad, preservación y controles de entrada; verificar límites, integridad, nombres y duplicación antes de aceptar archivos no confiables |
+| L02 | Cruces Node, UMD y Chrome real correctos | 06: elegir ZIP por portabilidad, preservación y controles de entrada; verificar límites, integridad, nombres y duplicación antes de aceptar archivos no confiables |
 | L03 | Lector bruto útil, proyección parcial insuficiente | 06: envelope opaco, Matrix, recursos, preservación sin pérdida; 07: validación Desktop |
 | L04 / R01–R10 | R01, R02, R03 y R08 comprobados parcialmente sobre perfil PMD; R07 cubierto para reordenación/JSON; R09 cubierto para selección. R04 solo herencia PMD existente. R05/R06/R10 requieren planificador nuevo; no implementarlo dentro de investigación | 06 evolución: perfil declarativo, alcance, precedencia por propiedad, consumo de marcadores tras éxito, precondiciones y transacciones; 07 conformidad |
 | L05 | 300 pruebas generativas acumuladas, incluyendo IR real | 07: ampliar por recursos, grupos, identidad, pérdidas y edición |
 | L06 | Opcional descartado como bloqueante; XMindMark no sustituye PMD | Backlog de intercambio posterior |
 
-**Criterio de cierre:** la investigación ha producido resultados reproducibles, decisiones y pendientes asignados. No se certifica un códec, navegador completo, seguridad de entradas no confiables, procedimiento de transformación, ni fidelidad Desktop. Se cierra el alcance de investigación y se pasa a TS-CORE-05 después de confirmación CI de este incremento; los ensayos de componentes aún inexistentes se ejecutarán en sus fases. No se modifica la aplicación, ni se fusiona ni publica el paquete.
+**Criterio de cierre satisfecho:** la investigación ha producido resultados reproducibles, decisiones y pendientes asignados. Revisión `5ff6d94`: [laboratorio final](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46983924280) con Chrome real, [CI Ubuntu/Windows](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46983924245), [distribución](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46983924180), [SDK](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46983924185) y [preflight](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/46983925935) correctos. `npm run verify` local correcto, 192/192 tests y paquete limpio. No se certifica un códec, navegador completo, seguridad de entradas no confiables, procedimiento de transformación, ni fidelidad Desktop. **04D.4 cerrada, siguiente TS-CORE-05**; los ensayos de componentes aún inexistentes se ejecutarán en sus fases. No se modifica la aplicación, ni se fusiona ni publica el paquete.
