@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { assetIdentity } from '../core/hash.js';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -145,16 +145,7 @@ export function projectPmdContent(
   }
   const projected = projectMarkdownFragments(fragments, sourcePath);
   // Match the reference URI-based UUIDv5 identity, independent of discovery order.
-  const assetIds = new Map(
-    projected.assets.map((asset) => {
-      const bytes = createHash('sha1')
-        .update(Buffer.from('6ba7b8119dad11d180b400c04fd430c8', 'hex'))
-        .update(asset.uri)
-        .digest();
-      bytes[6] = (bytes[6]! & 0x0f) | 0x50;
-      return [asset.id, `asset_${bytes.toString('hex').slice(0, 16)}`];
-    }),
-  );
+  const assetIds = new Map(projected.assets.map((asset) => [asset.id, assetIdentity(asset.uri)]));
   let index = 0;
   const topics = syntax.topics.map((topic) => ({
     id: topic.id,

@@ -1,4 +1,5 @@
-import { createRequire } from 'node:module';
+import AjvModule from 'ajv2020/dist/2020.js';
+import formatsModule from 'ajv-formats';
 
 import type { AnySchema } from 'ajv2020';
 
@@ -38,9 +39,8 @@ interface Ajv2020Instance {
 
 type Ajv2020Constructor = new (options: Record<string, unknown>) => Ajv2020Instance;
 
-const require = createRequire(import.meta.url);
-const Ajv2020 = require('ajv2020/dist/2020.js') as Ajv2020Constructor;
-const addFormats = require('ajv-formats') as (instance: Ajv2020Instance) => void;
+const Ajv2020 = AjvModule as unknown as Ajv2020Constructor;
+const addFormats = formatsModule as unknown as (instance: Ajv2020Instance) => void;
 
 const ajv = new Ajv2020({
   allErrors: true,

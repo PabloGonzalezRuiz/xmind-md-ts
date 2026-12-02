@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '../core/hash.js';
 import { isAlias, isMap, isScalar, parseDocument, visit } from 'yaml';
 
 import type { JsonValue } from '../../spec/ir-v1.types.js';
@@ -217,11 +217,7 @@ export function parsePmdSyntax(source: string, sourcePath = '<memory>'): PmdSynt
       counts.set(countKey, ordinal);
       const id =
         properties.id === undefined
-          ? 'auto-' +
-            createHash('sha256')
-              .update([path, ...route, String(ordinal)].join('\0'))
-              .digest('hex')
-              .slice(0, 16)
+          ? 'auto-' + sha256Hex([path, ...route, String(ordinal)].join('\0')).slice(0, 16)
           : identifier(properties.id, line);
       if (ids.has(id)) fail('PMD_DUPLICATE_ID', line, id);
       ids.add(id);

@@ -1,4 +1,4 @@
-import { basename, extname } from 'node:path';
+import { basename, extname } from '../core/path.js';
 import { unified } from 'unified';
 import remarkDirective from 'remark-directive';
 import remarkFrontmatter from 'remark-frontmatter';

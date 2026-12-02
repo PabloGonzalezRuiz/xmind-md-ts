@@ -7,6 +7,8 @@
 
 ## 1. Objetivo
 
+TS-CORE-05 establece tres entradas explícitas: [núcleo portable, adaptador Node y adaptador navegador](core-api.md). CLI y adaptadores dependen del núcleo, nunca al revés. SVG se renderiza en memoria y la E/S queda en adaptadores. El exportador XMind histórico permanece solo en Node hasta TS-CORE-06.
+
 Transformar Markdown enriquecido en mapas mentales mediante un compilador modular. XMind es el primer destino, no el modelo interno.
 
 ## 2. Flujo lógico implementado

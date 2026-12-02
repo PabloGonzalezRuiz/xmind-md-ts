@@ -12,7 +12,7 @@ import {
   XMindExportError,
   exportSvgFile,
   SvgExportError,
-} from '../index.js';
+} from '../node-api.js';
 import type { IrDocument } from '../../spec/ir-v1.types.js';
 
 type Command = 'parse' | 'validate' | 'export';

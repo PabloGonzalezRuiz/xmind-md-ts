@@ -1,4 +1,4 @@
-import { createRequire } from 'node:module';
+import AjvModule from 'ajv2020/dist/2020.js';
 import type { AnySchema } from 'ajv2020';
 import type { JsonValue } from '../../spec/ir-v1.types.js';
 import defaultCatalog from '../../spec/legacy/python-style-catalog.json' with { type: 'json' };
@@ -77,8 +77,7 @@ function validateOverrides(value: Mapping, shape: Shape, path: string, line: num
   }
 }
 
-const require = createRequire(import.meta.url);
-const Ajv = require('ajv2020/dist/2020.js') as new (options: object) => {
+const Ajv = AjvModule as unknown as new (options: object) => {
   compile(schema: AnySchema): ((input: unknown) => boolean) & { errors?: unknown };
 };
 const validateReferenceTopic = new Ajv({ strict: false, allErrors: true }).compile({

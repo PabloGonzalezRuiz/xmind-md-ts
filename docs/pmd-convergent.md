@@ -4,12 +4,12 @@ Status: TS-CORE-04C.5. This is an opt-in internal contract, not a released IR ve
 
 ## Entry point
 
-`parsePmdConvergent(source, sourcePath?, { catalog? })` accepts PMD 1.0.0, validates syntax, content and declarations, resolves the PMD catalog and assembles the convergent candidate. It returns `{ candidate, coverage }`. The historical `parseMarkdown`, `importConvergentIr`, CLI, IR v1 schemas and native exporters remain unchanged. The package remains private and CLI-only (`exports: {}`); separating the portable core is TS-CORE-05.
+`parsePmdConvergent(source, sourcePath?, { catalog? })` accepts PMD 1.0.0, validates syntax, content and declarations, resolves the PMD catalog and assembles the convergent candidate. It returns `{ candidate, coverage }`. The historical `parseMarkdown`, `importConvergentIr`, CLI, IR v1 schemas and native exporters retain their contracts. The package remains private; TS-CORE-05 exposes the portable API described in [core-api.md](core-api.md).
 
 From a checkout, after `npm ci` and `npm run build`:
 
 ```js
-import { parsePmdConvergent, validatePmdConvergentCandidate } from './dist/src/index.js';
+import { parsePmdConvergent, validatePmdConvergentCandidate } from 'xmind-md-ts';
 
 const source = '---\npmd_version: "1.0.0"\n---\n# Root\n';
 const { candidate, coverage } = parsePmdConvergent(source, 'maps/example.pmd.md');

@@ -1,4 +1,5 @@
-import { createRequire } from 'node:module';
+import AjvModule from 'ajv2020/dist/2020.js';
+import formatsModule from 'ajv-formats';
 
 import type { AnySchema } from 'ajv2020';
 
@@ -17,9 +18,8 @@ interface Validator {
   compile(schema: AnySchema): Validate;
 }
 
-const require = createRequire(import.meta.url);
-const Ajv = require('ajv2020/dist/2020.js') as new (options: object) => Validator;
-const addFormats = require('ajv-formats') as (validator: Validator) => void;
+const Ajv = AjvModule as unknown as new (options: object) => Validator;
+const addFormats = formatsModule as unknown as (validator: Validator) => void;
 
 let legacyValidators: { python: Validate; candidate: Validate } | undefined;
 

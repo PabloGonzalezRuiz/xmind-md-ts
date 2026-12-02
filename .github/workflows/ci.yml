@@ -55,6 +55,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify portable library bundle
+        run: npm run verify:browser
+
+      - name: Verify library in Chrome real
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run verify:browser -- --chrome
+
       - name: CLI compiled smoke test
         run: node dist/src/cli/main.js --help
 

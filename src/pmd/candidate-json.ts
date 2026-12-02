@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '../core/hash.js';
 import type { JsonValue } from '../../spec/ir-v1.types.js';
 import { PmdConvergenceError, type PmdJsonObject } from './candidate-types.js';
 
 export function sourceDigest(source: string): string {
-  return createHash('sha256').update(source, 'utf8').digest('hex');
+  return sha256Hex(source);
 }
 
 /** Copy only JSON data, rejecting lossy implicit coercions and bounding recursion. */

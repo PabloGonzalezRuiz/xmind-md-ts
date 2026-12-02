@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '../core/hash.js';
 import type { Asset, JsonValue } from '../../spec/ir-v1.types.js';
 import type { PmdTopicAnnotations, PmdTopicLink } from './annotations.js';
 import type { PmdStyleDeclaration, PmdStyleProjection } from './catalog.js';
@@ -74,7 +74,7 @@ function imageIds(blocks: PmdBlock[], ids: Set<string>): void {
 }
 
 function generated(kind: string, value: string): string {
-  return `${kind}-${createHash('sha256').update(value).digest('hex').slice(0, 24)}`;
+  return `${kind}-${sha256Hex(value).slice(0, 24)}`;
 }
 
 /** Assemble a single nested, independently inspectable PMD candidate; no final IR schema/version yet. */

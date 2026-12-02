@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '../core/hash.js';
 
 import type { JsonValue } from '../../spec/ir-v1.types.js';
 import type { PmdBlock, PmdContentProjection } from './content.js';
@@ -96,10 +96,7 @@ function task(value: JsonValue, line: number): PmdTask {
 }
 
 function generatedId(kind: string, topic: string, index: number, payload: JsonValue): string {
-  return `${kind}-${createHash('sha256')
-    .update(JSON.stringify([topic, index, payload]))
-    .digest('hex')
-    .slice(0, 24)}`;
+  return `${kind}-${sha256Hex(JSON.stringify([topic, index, payload])).slice(0, 24)}`;
 }
 
 /** Normalize declarations without changing the historical parser or assigning a stable IR version. */

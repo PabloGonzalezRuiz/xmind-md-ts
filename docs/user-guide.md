@@ -2,7 +2,7 @@
 
 Esta guía explica cómo instalar la CLI XMind MD TS desde un artefacto de GitHub Release, preparar documentos Markdown, validarlos y exportarlos a JSON, XMind o SVG.
 
-XMind MD TS se distribuye como **CLI exclusivamente**. El paquete no expone una API JavaScript/TypeScript pública para importar desde otros programas.
+XMind MD TS mantiene su CLI y ofrece una [API TypeScript/JavaScript](core-api.md) para aplicaciones consumidoras. Esta guía describe la CLI; el paquete sigue sin publicarse oficialmente.
 
 ## 1. Requisitos
 

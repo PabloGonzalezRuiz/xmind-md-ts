@@ -1,4 +1,4 @@
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { virtualAssetWithinRoot } from '../core/path.js';
 
 import type { SourcePosition, StyleReference } from '../../spec/ir-v1.types.js';
 
@@ -66,7 +66,18 @@ function isExternalUri(uri: string): boolean {
   return /^[a-z][a-z0-9+.-]*:/i.test(uri) || uri.startsWith('//');
 }
 
-function isAssetWithinRoot(uri: string, source: unknown, rootDirectory: string): boolean {
+export type AssetPathPolicy = (
+  decodedPath: string,
+  source: unknown,
+  rootDirectory: string,
+) => boolean;
+
+function isAssetWithinRoot(
+  uri: string,
+  source: unknown,
+  rootDirectory: string,
+  policy: AssetPathPolicy,
+): boolean {
   const uriPath = uri.split(/[?#]/, 1)[0] ?? '';
   let decodedPath: string;
   try {
@@ -74,14 +85,7 @@ function isAssetWithinRoot(uri: string, source: unknown, rootDirectory: string):
   } catch {
     return false;
   }
-  const sourceDirectory = isString(source) ? dirname(resolve(source)) : resolve('.');
-  const targetPath = resolve(sourceDirectory, decodedPath);
-  const rootPath = resolve(rootDirectory);
-  const pathFromRoot = relative(rootPath, targetPath);
-  return (
-    pathFromRoot === '' ||
-    (!isAbsolute(pathFromRoot) && pathFromRoot !== '..' && !pathFromRoot.startsWith(`..${sep}`))
-  );
+  return policy(decodedPath, source, rootDirectory);
 }
 
 /**
@@ -91,6 +95,7 @@ function isAssetWithinRoot(uri: string, source: unknown, rootDirectory: string):
 export function validateIrDocument(
   input: unknown,
   options: IrValidationOptions = {},
+  assetPathPolicy: AssetPathPolicy = virtualAssetWithinRoot,
 ): IrValidationResult {
   const diagnostics: IrValidationDiagnostic[] = [];
   const limits = { ...DEFAULT_LIMITS, ...options };
@@ -391,7 +396,14 @@ export function validateIrDocument(
       if (!isString(asset.uri) || !validUriReference(asset.uri)) {
         report('IR_ASSET_URI', 'La URI del asset no es una referencia URI válida.', `${path}.uri`);
       } else if (options.assetRootDirectory && !isExternalUri(asset.uri)) {
-        if (!isAssetWithinRoot(asset.uri, document?.source, options.assetRootDirectory)) {
+        if (
+          !isAssetWithinRoot(
+            asset.uri,
+            document?.source,
+            options.assetRootDirectory,
+            assetPathPolicy,
+          )
+        ) {
           report(
             'IR_ASSET_PATH_ESCAPE',
             'La ruta del asset escapa del directorio permitido.',

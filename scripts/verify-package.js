@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -38,6 +38,7 @@ try {
   const packagedFiles = packInfo[0].files.map((file) => file.path);
   const allowedDocs = new Set([
     'docs/adapters.md',
+    'docs/core-api.md',
     'docs/architecture.md',
     'docs/aud-009-xmind-desktop-validation.md',
     'docs/cli.md',
@@ -65,8 +66,11 @@ try {
     throw new Error('El paquete no incluye dist/BUILD-MANIFEST.json.');
   }
   const packedPackageJson = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
-  if (Object.keys(packedPackageJson.exports ?? {}).length !== 0) {
-    throw new Error('El paquete debe permanecer explícitamente CLI-only (exports vacío).');
+  const expectedExports = ['.', './node', './browser'];
+  if (
+    JSON.stringify(Object.keys(packedPackageJson.exports ?? {})) !== JSON.stringify(expectedExports)
+  ) {
+    throw new Error('La superficie pública del paquete no coincide con TS-CORE-05.');
   }
   if (!readdirSync(outputDirectory).includes(packInfo[0].filename)) {
     throw new Error('npm pack no generó el tarball esperado.');
@@ -97,14 +101,21 @@ try {
     [installedCli, 'validate', join(packageRoot, 'examples', 'quick-start.md')],
     'validación del ejemplo desde la CLI instalada',
   );
-  const installedEntry = pathToFileURL(join(installedRoot, 'dist', 'src', 'index.js')).href;
   const smoke = [
     "import assert from 'node:assert/strict';",
-    'const api = await import(process.argv[1]);',
+    "const api = await import('xmind-md-ts');",
+    "const node = await import('xmind-md-ts/node');",
+    "const browser = await import('xmind-md-ts/browser');",
+    "assert.equal(api.coreApiVersion, '0.1.0');",
+    "assert.equal(typeof node.exportXMindFile, 'function');",
+    'assert.equal(api.exportXMindFile, undefined);',
+    'assert.equal(browser.exportXMindFile, undefined);',
     "const source = api.parseMarkdown('# Root\\n\\n## Child\\n\\nText.');",
     'const result = api.importConvergentIr(source);',
     "assert.equal(result.candidate.sheets[0].root.children[0].title, 'Child');",
     "assert(result.coverage.every(r => ['equal', 'transformed'].includes(r.status)));",
+    'assert.equal(await browser.createJsonBlob(source).text(), api.serializeIrJson(source));',
+    'assert.equal(await browser.createSvgBlob(source).blob.text(), api.renderSvg(source).svg);',
     'const pmd = api.parsePmdConvergent(\'---\\npmd_version: "1.0.0"\\ncatalog: {id: xmind-md.study, version: "1.0.0"}\\n---\\n:::pmd\\nid: root\\nrole: legal.document_title\\n:::\\n# Root\\n\');',
     "assert.equal(pmd.candidate.origin, 'pmd-1.0');",
     'assert.equal(pmd.candidate.styleRecords[0].values.topic.text.font_size, 22);',
@@ -113,8 +124,45 @@ try {
   ].join('\n');
   run(
     process.execPath,
-    ['--input-type=module', '-e', smoke, installedEntry],
-    'installed internal convergence entrypoint',
+    ['--input-type=module', '-e', smoke],
+    'installed public API by package name',
+    { cwd: installDirectory },
+  );
+  const consumerPath = join(installDirectory, 'consumer.mts');
+  writeFileSync(
+    consumerPath,
+    [
+      "import { parseMarkdown, type IrDocument } from 'xmind-md-ts';",
+      "import { createSvgBlob } from 'xmind-md-ts/browser';",
+      "import { exportSvgFile } from 'xmind-md-ts/node';",
+      "const ir: IrDocument = parseMarkdown('# Root');",
+      'const blob: Blob = createSvgBlob(ir).blob;',
+      "void exportSvgFile(ir, {outputPath: 'example.svg'});",
+      'void blob;',
+    ].join('\n'),
+  );
+  run(
+    process.execPath,
+    [
+      join(packageRoot, 'node_modules', 'typescript', 'bin', 'tsc'),
+      '--noEmit',
+      '--strict',
+      '--module',
+      'NodeNext',
+      '--target',
+      'ES2022',
+      '--lib',
+      'ES2022,DOM',
+      '--skipLibCheck',
+      consumerPath,
+    ],
+    'installed TypeScript declaration consumer',
+    { cwd: installDirectory },
+  );
+  run(
+    process.execPath,
+    [join(packageRoot, 'scripts', 'verify-browser.js'), '--installed-dir', installDirectory],
+    'browser bundle from installed package',
   );
   const installedPmd = pathToFileURL(join(installedRoot, 'dist', 'src', 'pmd', 'index.js')).href;
   const pmdSmoke = [

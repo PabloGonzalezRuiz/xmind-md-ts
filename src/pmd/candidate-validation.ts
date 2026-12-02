@@ -1,5 +1,5 @@
-import { createRequire } from 'node:module';
-import { isDeepStrictEqual } from 'node:util';
+import AjvModule from 'ajv2020/dist/2020.js';
+import { equalData as isDeepStrictEqual } from '../core/equality.js';
 import type { AnySchema } from 'ajv2020';
 import type { JsonValue } from '../../spec/ir-v1.types.js';
 import sharedSchema from '../../research/ir-comparison/convergence/styles.schema.json' with { type: 'json' };
@@ -14,11 +14,10 @@ import type {
   PmdConvergentCandidate,
 } from './candidate-types.js';
 
-const require = createRequire(import.meta.url);
 type SchemaCheck = ((value: unknown) => boolean) & {
   errors?: { instancePath: string; message?: string }[];
 };
-const Ajv = require('ajv2020/dist/2020.js') as new (options: object) => {
+const Ajv = AjvModule as unknown as new (options: object) => {
   addSchema(schema: AnySchema, key: string): unknown;
   compile(schema: AnySchema): SchemaCheck;
 };

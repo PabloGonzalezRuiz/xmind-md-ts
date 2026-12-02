@@ -1,4 +1,4 @@
-import { isDeepStrictEqual } from 'node:util';
+import { equalData as isDeepStrictEqual } from '../core/equality.js';
 import { buildPmdCandidate } from './candidate-builder.js';
 import { validatePmdCandidateStructure } from './candidate-validation.js';
 import {

@@ -7,7 +7,7 @@
 
 **XMind MD TS** es una herramienta de línea de comandos (CLI) que convierte documentos Markdown enriquecidos en mapas mentales XMind, JSON y SVG. Utiliza un modelo interno neutral y versionado (IR) para separar la autoría Markdown de los formatos de salida.
 
-**Alcance del paquete:** distribución CLI exclusivamente. El paquete no ofrece una API JavaScript/TypeScript pública para importación desde otras aplicaciones.
+**Alcance del paquete:** CLI y [API TypeScript/JavaScript](docs/core-api.md) separadas. El núcleo portable se importa desde `xmind-md-ts`, con adaptadores explícitos `xmind-md-ts/node` y `xmind-md-ts/browser`. Paquete privado; aún no publicado.
 
 ## Estado del proyecto
 

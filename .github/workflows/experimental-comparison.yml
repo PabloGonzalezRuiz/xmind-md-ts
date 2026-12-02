@@ -5,6 +5,9 @@ on:
     paths:
       - 'research/experimental-comparison/**'
       - '.github/workflows/experimental-comparison.yml'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
 permissions:
   contents: read
