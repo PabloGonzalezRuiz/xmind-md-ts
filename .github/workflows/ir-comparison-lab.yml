@@ -98,6 +98,12 @@ jobs:
       - name: Audit style property equivalence
         run: node research/ir-comparison/convergence/test-equivalence.mjs
 
+      - name: Normalize relationships and groups
+        run: node research/ir-comparison/convergence/test-groups.mjs
+
+      - name: Validate normalized group schema
+        run: python research/ir-comparison/convergence/check_groups.py
+
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -113,5 +119,6 @@ jobs:
             convergence-content-results.json
             convergence-style-results.json
             convergence-equivalence-results.json
+            convergence-groups-results.json
             '*.xmind'
           if-no-files-found: warn

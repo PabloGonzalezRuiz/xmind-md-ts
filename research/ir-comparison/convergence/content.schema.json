@@ -53,7 +53,10 @@
       "required": [
         "id",
         "title",
-        "root"
+        "root",
+        "relationships",
+        "boundaries",
+        "summaries"
       ],
       "properties": {
         "id": {
@@ -64,6 +67,24 @@
         },
         "root": {
           "$ref": "#/$defs/topic"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship"
+          }
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/group"
+          }
+        },
+        "summaries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/group"
+          }
         }
       }
     },
@@ -834,6 +855,84 @@
         "uri",
         "kind"
       ]
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceTopicId",
+        "targetTopicId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "sourceTopicId": {
+          "$ref": "#/$defs/id"
+        },
+        "targetTopicId": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "style": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "object"
+        },
+        "sourcePosition": {
+          "type": "object"
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "topicIds",
+        "nativeRangeStatus"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "topicIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "style": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "object"
+        },
+        "nativeRangeStatus": {
+          "enum": [
+            "contiguous",
+            "requiresReview"
+          ]
+        }
+      }
     }
   }
 }

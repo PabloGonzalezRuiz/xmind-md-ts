@@ -1,5 +1,7 @@
 // Experimental canonical content projection. Original fields remain in the audit snapshot.
 // Inputs are validated against their source schema by the laboratory.
+import { normalizeGroups } from './groups.ts';
+import type { Relationship, Group } from './groups.ts';
 import { migrateTopology } from './topology.ts';
 import type { Candidate } from './topology.ts';
 
@@ -9,7 +11,7 @@ type Block = { type: string; [key: string]: Json };
 type Asset = { id: string; uri: string; kind: string; [key: string]: Json };
 type Topic = Candidate['sheets'][number]['root'];
 type RichTopic = Omit<Topic, 'children'> & { children: RichTopic[]; content: Block[]; annotations: Obj; resources: Obj; extensions?: Obj; source?: Obj };
-export type RichCandidate = Omit<Candidate, 'profile' | 'sheets'> & { profile: 'convergence-content-draft'; sheets: { id: string; title: string; root: RichTopic }[]; assets: Asset[] };
+export type RichCandidate = Omit<Candidate, 'profile' | 'sheets'> & { profile: 'convergence-content-draft'; sheets: { id: string; title: string; root: RichTopic; relationships: Relationship[]; boundaries: Group[]; summaries: Group[] }[]; assets: Asset[] };
 
 function obj(v: Json | undefined): Obj {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error('Expected object');
@@ -121,6 +123,7 @@ export function migrateContent(input: Obj): RichCandidate {
   }
   const sheet=obj(input.sheet);
   const root=visit(topology.sheets[0]!.root,obj(py?sheet.root_topic:sheet.rootTopic));
+  const groups=normalizeGroups(input,register);
   for(const use of uses) {
     const a=declaredAssets.get(use.id);
     if(!a) throw Error('Missing asset: '+use.id);
@@ -128,5 +131,5 @@ export function migrateContent(input: Obj): RichCandidate {
     if(use.kind && a.kind==='unspecified') a.kind=use.kind;
   }
   for(const target of topicLinks) if(!topicIds.has(target)) throw Error('Unresolved inline topic link: '+target);
-  return JSON.parse(JSON.stringify({...topology,profile:'convergence-content-draft',sheets:[{...topology.sheets[0],root}],assets:[...declaredAssets.values()]})) as RichCandidate;
+  return JSON.parse(JSON.stringify({...topology,profile:'convergence-content-draft',sheets:[{...topology.sheets[0],root,...groups}],assets:[...declaredAssets.values()]})) as RichCandidate;
 }
