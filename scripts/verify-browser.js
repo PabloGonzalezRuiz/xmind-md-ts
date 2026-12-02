@@ -18,12 +18,21 @@ const md = '# Raíz\n\n## Hijo\n\nTexto **fuerte**.\n';
 const installIndex = process.argv.indexOf('--installed-dir');
 const resolveDirectory = installIndex < 0 ? resolve('.') : resolve(process.argv[installIndex + 1]);
 const legacy = core.parseMarkdown(md, { sourcePath: 'maps/demo.md' });
+const nativeBytes = [...readFileSync('artifacts/aud-009/aud-009-desktop-validation.xmind')];
+const native = core.readNativeXMind(Uint8Array.from(nativeBytes));
+const summarizeNative = (doc) => ({
+  archiveSha256: doc.archiveSha256,
+  entries: doc.entries.map(({ name, sha256, bytes }) => ({ name, sha256, bytes })),
+  content: doc.content,
+  topics: doc.sheets.map((s) => s.topics.map((t) => [t.id, t.parentIndex, t.collection])),
+});
 const expected = {
   legacy,
   pmd: core.parsePmdConvergent(pmd, 'preview.pmd.md'),
   asset: core.parsePmdConvergent(pmdAsset, 'asset.pmd.md'),
   imported: core.importConvergentIr(legacy),
   svg: core.renderSvg(legacy).svg,
+  native: summarizeNative(native),
 };
 const bundle = await build({
   stdin: {
@@ -38,7 +47,8 @@ const bundle = await build({
         if (!root.validateIrDocumentComplete(legacy).valid || !api.validatePmdConvergentCandidate(JSON.parse(JSON.stringify(pmd.candidate))).valid) throw Error('Validation failed');
         if (await api.createJsonBlob(legacy).text() !== root.serializeIrJson(legacy)) throw Error('JSON Blob mismatch');
         const svg = await api.createSvgBlob(legacy).blob.text();
-        return {legacy,pmd,asset,imported,svg};
+        const native = await api.readNativeXMindBlob(new Blob([Uint8Array.from(${JSON.stringify(nativeBytes)})]));
+        return {legacy,pmd,asset,imported,svg,native:(${summarizeNative.toString()})(native)};
       })();`,
     resolveDir: resolveDirectory,
   },
@@ -50,7 +60,7 @@ const bundle = await build({
   metafile: true,
 });
 const forbidden = Object.keys(bundle.metafile.inputs).filter((input) =>
-  /(?:^|\/)src\/(?:cli\/|node-api\.|adapters\/(?:node\/|xmind\/|svg\/svg-adapter\.))|node_modules\/xmind\//.test(
+  /(?:^|\/)src\/(?:cli\/|node-api\.|adapters\/(?:node\/|xmind\/xmind-adapter\.|svg\/svg-adapter\.))|node_modules\/xmind\//.test(
     input,
   ),
 );

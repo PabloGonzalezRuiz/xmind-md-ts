@@ -1,4 +1,5 @@
 export * from './core-api.js';
+export { readNativeXMindFile } from './adapters/node/native-reader.js';
 export { validateIrDocument, validateIrDocumentComplete } from './adapters/node/validation.js';
 export { exportXMindFile, XMindExportError } from './adapters/xmind/xmind-adapter.js';
 export type {
