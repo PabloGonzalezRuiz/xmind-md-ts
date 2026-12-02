@@ -42,3 +42,7 @@ Siete documentos copiados y comprobados individualmente por contenido y SHA de b
 
 ## Reanudación histórica (TS-CORE-02, ya ejecutada)
 TS-CORE-02: revisar fallo Lint en run 43584479145; inspección estática apunta a process, Buffer, console en scripts/probe-xmind-generator.js; confirmar mensajes exactos antes del parche. Verificar CI, distribución y preflight en SHA nuevo. No asumir que una auditoría de dependencias exitosa elimina vulnerabilidades. No resolver otros problemas a ciegas.
+
+## Decisión de alcance: convergencia unidireccional
+Convergencia unidireccional (decisión del usuario, 2026-12-02): Python → TypeScript. Python queda como referencia de solo lectura y baseline de conformidad. No modificar su código, esquema, parser, dependencias, CI ni ramas. Implementar en TS las capacidades útiles de Python y preservar las fortalezas de TS. Adaptadores de entrada Python histórico → TS candidato y TS histórico → TS candidato; no se exige retorno al IR Python ni paridad de motores. Se mantiene la reversibilidad XMind ↔ PMD. Registrar mejoras TS → Python como backlog futuro, sin implementarlas ni exigirlas para el cierre.
+C16: migración de entrada hacia TS, equivalencia semántica y detección de pérdidas. No requiere adaptación inversa a Python.
