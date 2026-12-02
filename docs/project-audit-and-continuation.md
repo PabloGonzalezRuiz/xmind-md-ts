@@ -1,5 +1,10 @@
 # Auditoría del proyecto y registro de continuidad
 
+## Continuidad 02-12-2026 · TS-CORE-03
+
+[Inventario](audits/2026-12-02-ts-core-03.md): 21 capacidades, matriz CV y propietarios. Siguiente TS-CORE-04, portar parser PMD tras contraste Python/TS/AX. Seguridad final en 09 y publicación en 10; mantener controles básicos. No se modificó código.
+
+
 ## Continuidad 02-12-2026 · TS-CORE-02 cerrada
 
 [Informe](audits/2026-12-02-ts-core-02.md). SHA d215e33 verificado: cinco workflows correctos, 129 tests por SO, paquete y preflight correctos. 11 moderadas en auditoría; publicación NO-GO. Siguiente TS-CORE-03. No extrapolar CI al commit documental posterior.
