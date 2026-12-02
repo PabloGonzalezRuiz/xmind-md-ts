@@ -3,7 +3,7 @@ Fecha: 2026-12-02. Orden explícitamente establecido por el usuario. TypeScript 
 
 | Fase | Entrega | Criterio de aceptación | Estado |
 |---|---|---|---|
-| TS-CORE-01 | Integrar conocimiento XMind | Copia íntegra, procedencia, índice, contratos y continuidad sincronizados | Entrega documental actual |
+| TS-CORE-01 | Integrar conocimiento XMind | Copia íntegra, procedencia, índice, contratos y continuidad sincronizados | Completada (transferencia y verificación documental) |
 | TS-CORE-02 | Reparar CI TypeScript | Confirmar logs, corregir alcance mínimo, CI Ubuntu/Windows, build, distribución y preflight verificables | Siguiente |
 | TS-CORE-03 | Inventariar funcionalidades transferibles de AstroXmind | Ubicación, responsable, pruebas, límites y matriz CV; proteger TreeTable, editores e identidad; completar G0.4–G0.6 | Pendiente |
 | TS-CORE-04 | Incorporar parser PMD Python | Contraste gramática PMD 1.0, IR 1.1 Python vs TS IR 1.0, migración versionada y fixtures; compatibilidad existente | Pendiente |
@@ -13,6 +13,10 @@ Fecha: 2026-12-02. Orden explícitamente establecido por el usuario. TypeScript 
 | TS-CORE-08 | Integración progresiva AstroXmind | AX-INT-00–06 y AX-R01–08, MATRIX-02/03 según dependencias, simulación y aceptación antes de escritura | Pendiente |
 
 Las pruebas acompañan cada fase, no se aplazan todas a 07. Resolver incompatibilidad Node 22/24 y TS 5.8/6 mediante pruebas aisladas. Revisión de seguridad PROD-SEC-001 y backend antes de habilitar distribución o procesar datos no confiables; no desactivar lint ni aplicar actualizaciones masivas. No publicar, fusionar ni migrar datos sin aprobación y validación. Investigación nativa [índice](research/xmind/README.md). [Auditoría G0.2](https://github.com/PabloGonzalezRuiz/AstroXmind/blob/a918adf2b823e926835bcc640ccb746cc306bb55/docs/audits/2026-12-02-g0-2-typescript.md), [G0.3](https://github.com/PabloGonzalezRuiz/AstroXmind/blob/a918adf2b823e926835bcc640ccb746cc306bb55/docs/audits/2026-12-02-g0-3-astroxmind.md). TEM-RAW-01 aplazado, no eliminado. Mantener catálogo aceptado solo lectura; no transferir originales privados.
+
+## Cierre TS-CORE-01
+
+Siete documentos copiados y comprobados individualmente por contenido y SHA de blob en commit [73d445f](https://github.com/PabloGonzalezRuiz/xmind-md-ts/commit/73d445fbb9cf59698065ff3105b654c6ad933d2f). Documentación de AstroXmind sincronizada en [1c9e35d](https://github.com/PabloGonzalezRuiz/AstroXmind/commit/1c9e35dac4677e54b9562d5792279047b2fe971f) (9 archivos); Python main en [efb4f4c](https://github.com/PabloGonzalezRuiz/xmind-md/commit/efb4f4cfa4a27911f6c032613655b4c0746fc866) (5 archivos). Se verificaron los documentos de continuidad de ambos. Las ramas de referencia Python y main TS no se fusionaron ni modificaron; los enlaces fijados a 73d445f son instantáneas de procedencia, consultar la rama activa para futuras actualizaciones. No se transfirieron binarios ni datos privados. No se ejecutaron nuevas pruebas ni se reparó CI. TS-CORE-02 queda siguiente.
 
 ## Reanudación
 TS-CORE-02: revisar fallo Lint en run 43584479145; inspección estática apunta a process, Buffer, console en scripts/probe-xmind-generator.js; confirmar mensajes exactos antes del parche. Verificar CI, distribución y preflight en SHA nuevo. No asumir que una auditoría de dependencias exitosa elimina vulnerabilidades. No resolver otros problemas a ciegas.
