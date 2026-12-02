@@ -59,4 +59,25 @@ def export():
         write_xmind(d,ROOT/f"python-{n}.xmind")
     return True
 probe("C16-export",export)
+def groups():
+    d=parse("# Root\n:::xmind\nid: a\n:::\n## A\n:::xmind\nid: b\n:::\n## B\n:::xmind-relationship\nid: r1\nsource: a\ntarget: b\n:::\n:::xmind-boundary\nid: bd1\ntopics: [a, b]\n:::\n:::xmind-summary\nid: sm1\ntopics: [a, b]\n:::\n")
+    validate_mind_map(d)
+    return {"relationship":[d.sheet.relationships[0].source_topic,d.sheet.relationships[0].target_topic],"boundary":d.sheet.boundaries[0].topic_ids,"summary":d.sheet.summaries[0].topic_ids}
+probe("C11-groups",groups)
+def annotations():
+    d=parse("# Root\n:::xmind\nlabels: [IMPORTANT]\nmarkers:\n  - group: priority\n    value: 1\ntask:\n  progress: 25\n:::\n## A\n")
+    return d.to_dict()["sheet"]["root_topic"]["children"][0]["annotations"]
+probe("C09-annotations",annotations)
+def resource():
+    d=parse("# Root\n![A](images/a.png)\n")
+    d.sheet.root_topic.resources.images=["missing"]
+    validate_mind_map(d)
+    return True
+probe("C10-missing-resource",resource)
+def extension():
+    d=parse("# Root\n")
+    d.sheet.root_topic.extensions={"native":{"unknown":True}}
+    validate_mind_map(d)
+    return d.to_dict()["sheet"]["root_topic"]["extensions"]
+probe("C13-extension",extension)
 (ROOT/"python-runtime.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")

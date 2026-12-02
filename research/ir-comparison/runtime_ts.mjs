@@ -23,4 +23,8 @@ await probe('C10-image-dedup',()=>parse('# Root\n\n![A](images/a.png)\n\n![B](im
 await probe('C12-source',()=>parse(source).sheet.rootTopic.children[0].sourcePosition);
 await probe('C14-duplicate-yaml',()=>parseMarkdown('---\ntitle: First\ntitle: Second\n---\n# Root',{mode:'strict'}));
 await probe('C16-export',async()=>{const d=parse('# Root\n\n## Alpha\n\n### Nested\n');for(const n of [1,2])await exportXMindFile(d,{outputPath:process.cwd()+'/typescript-'+n+'.xmind',mode:'strict'});return true});
+await probe('C11-groups',()=>{const d=parse('# Root {#root}\n\n## A {#a}\n\n## B {#b}\n\n:::xmind-relationship\nid: r1\nfrom: a\nto: b\n:::\n\n:::xmind-boundary\nid: bd1\ntopics: [a, b]\n:::\n\n:::xmind-summary\nid: sm1\ntopics: [a, b]\n:::');const v=validateIrDocumentComplete(d);if(!v.valid)throw Error(JSON.stringify(v));return {relationship:[d.sheet.relationships[0].sourceTopicId,d.sheet.relationships[0].targetTopicId],boundary:d.sheet.boundaries[0].topicIds,summary:d.sheet.summaries[0].topicIds}});
+await probe('C09-annotations',()=>parseMarkdown('# Root\n\n:::xmind\nlabels: [IMPORTANT]\nmarkers: [priority-1]\ntask:\n  progress: 25\n:::',{mode:'strict'}));
+await probe('C10-missing-resource',()=>{const d=parse('# Root\n\n![A](images/a.png)');d.sheet.rootTopic.content[0].assetId='missing';return validateIrDocumentComplete(d)});
+await probe('C13-extension',()=>{const d=parse('# Root');d.sheet.rootTopic.extensions={native:{unknown:true}};const v=validateIrDocumentComplete(d);if(!v.valid)throw Error(JSON.stringify(v));return d.sheet.rootTopic.extensions});
 writeFileSync('typescript-runtime.json',JSON.stringify(rows,null,2));
