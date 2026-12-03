@@ -1,0 +1,5 @@
+# 06.5 — Escritor incremental experimental
+
+`appendNativeTopics(bytes, { sheetId, parentId }, topics)` devuelve un nuevo ZIP; el original no se modifica. Los topics nuevos admiten identidad explícita, título y descendientes attached. Se rechazan destinos inexistentes, identidades ambiguas/repetidas y modificaciones dentro de Matrix. El modelo nativo previo se conserva salvo la colección ampliada; las demás entradas se copian y se cotejan por SHA-256 tras releer. Una operación vacía devuelve los bytes originales.
+
+Alcance provisional: no es un serializador general, no modifica Matrix ni aplica estilos, enlaces, recursos o grupos nuevos. La copia mantiene las entradas auxiliares (incluidas miniaturas y XML de compatibilidad si existen), que pueden quedar desactualizadas; no se declara compatibilidad con lectores XML históricos. La apertura y el guardado con XMind Desktop deben verificarse antes de usarlo con material definitivo. No sobrescribir archivos originales. Las pruebas incrementales sintéticas no certifican el piloto pregunta→temario ni el round-trip completo.

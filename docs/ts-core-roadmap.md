@@ -1,4 +1,6 @@
 # TS-CORE · Hoja de ruta estratégica
+
+**06.5 — Primer escritor incremental (03-12-2026):** [contrato](native-writer.md). Añade subárboles a una copia ZIP/JSON por identidad de hoja y padre; 224 pruebas, typecheck y compilación correctos. Ensayo local con laboratorio TreeTable: 27→28 topics, todas las entradas distintas de content.json conservadas por SHA-256. Pendiente aceptación Desktop, formato y enlaces del piloto; no es escritor Matrix general.
 Fecha: 2026-12-02. Orden explícitamente establecido por el usuario. TypeScript motor preferente; Python referencia PMD/conformidad; AstroXmind consumidor con integración no destructiva. Esta hoja prevalece sobre prioridades históricas incompatibles (incluidas las de publicación AUD-010), sin eliminar evidencias ni bloqueos. G0.1–G0.3 se conservan; G0.4–G0.7 se incorporan a las fases correspondientes, no se declaran completadas artificialmente.
 
 | Fase | Entrega | Criterio de aceptación | Estado |
@@ -8,7 +10,7 @@ Fecha: 2026-12-02. Orden explícitamente establecido por el usuario. TypeScript 
 | TS-CORE-03 | Inventariar funcionalidades transferibles de AstroXmind | Ubicación, responsable, pruebas, límites y matriz CV; proteger TreeTable, editores e identidad; completar G0.4–G0.6 | Completada (inventario y responsabilidades documentados) |
 | TS-CORE-04 | Incorporar parser PMD Python | Comparación prioritaria de capacidades IR independientes; contrato de convergencia, gramática PMD, migración versionada y fixtures; compatibilidad existente | Completada en alcance de convergencia e investigación 04D.4 |
 | TS-CORE-05 | Separar CLI del núcleo | API pública versionada, núcleo portable, adaptadores Node/navegador; CLI mantiene contrato | Completada y verificada |
-| TS-CORE-06 | Códec nativo XMind | Lector/escritor ZIP/JSON seguro, preservación opaca, identidad, recursos, Matrix primero; G0.7 y MATRIX-01; no pérdida silenciosa | 06.4 Matrix experimental verificada; 06.5 escritor siguiente |
+| TS-CORE-06 | Códec nativo XMind | Lector/escritor ZIP/JSON seguro, preservación opaca, identidad, recursos, Matrix primero; G0.7 y MATRIX-01; no pérdida silenciosa | 06.4 Matrix experimental verificada; 06.5 escritor incremental en desarrollo |
 | TS-CORE-07 | Unificar pruebas de conformidad | Fixtures sintéticos públicos, pruebas CV/ID/RT, Matrix round-trip Desktop, seguridad, regresiones | Pendiente |
 | TS-CORE-08 | Integración progresiva AstroXmind | AX-INT-00–06 y AX-R01–08, MATRIX-02/03 según dependencias, simulación y aceptación antes de escritura | Pendiente |
 | TS-CORE-09 | Seguridad y endurecimiento | Auditoría final, dependencias, controles y verificación | Pendiente |
