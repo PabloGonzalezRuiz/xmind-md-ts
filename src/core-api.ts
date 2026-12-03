@@ -77,7 +77,11 @@ export type { IrDocument, JsonValue } from '../spec/ir-v1.types.js';
 export const coreApiVersion = applicationVersion;
 export { readNativeXMind, NativeReadError } from './adapters/xmind/native-reader.js';
 export { appendNativeTopics } from './adapters/xmind/native-writer.js';
-export type { NativeAppendTopic } from './adapters/xmind/native-writer.js';
+export type {
+  NativeAppendTopic,
+  NativeAppendRelationship,
+  NativeWriteOptions,
+} from './adapters/xmind/native-writer.js';
 export { readNativeEnvelope } from './adapters/xmind/native-envelope.js';
 export {
   NATIVE_MATRIX_STRUCTURE,

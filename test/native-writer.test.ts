@@ -59,4 +59,45 @@ describe('06.5 append-only native writer', () => {
   it('returns the original archive for an empty append', () => {
     expect(appendNativeTopics(source, { sheetId: 's', parentId: 'r' }, [])).toEqual(source);
   });
+  it('writes styled TreeTable topics, plain notes and native relationships', () => {
+    const output = appendNativeTopics(
+      source,
+      { sheetId: 's', parentId: 'r' },
+      [
+        {
+          id: 'table',
+          title: 'Artículo',
+          structureClass: 'org.xmind.ui.treetable.toptitle',
+          notes: 'Texto íntegro\nSegunda línea',
+          labels: ['AP'],
+          style: { id: 'style-1', properties: { 'fo:font-weight': '700' } },
+          children: [{ id: 'detail', title: 'Detalle' }],
+        },
+      ],
+      { relationships: [{ id: 'rel-1', end1Id: 'a', end2Id: 'detail', title: 'Explica' }] },
+    );
+    const sheet = readNativeXMind(output).sheets[0]!;
+    expect(sheet.topics.find((t) => t.id === 'table')?.raw).toMatchObject({
+      structureClass: 'org.xmind.ui.treetable.toptitle',
+      notes: { plain: { content: 'Texto íntegro\nSegunda línea' } },
+      labels: ['AP'],
+      style: { id: 'style-1', properties: { 'fo:font-weight': '700' } },
+    });
+    expect(sheet.raw.relationships).toEqual([
+      { id: 'rel-1', end1Id: 'a', end2Id: 'detail', title: 'Explica' },
+    ]);
+  });
+  it('rejects missing relationship endpoints and style identity collisions', () => {
+    const target = { sheetId: 's', parentId: 'r' };
+    expect(() =>
+      appendNativeTopics(source, target, [], {
+        relationships: [{ id: 'rel', end1Id: 'a', end2Id: 'absent' }],
+      }),
+    ).toThrow('Extremo');
+    expect(() =>
+      appendNativeTopics(source, target, [
+        { id: 'new', title: 'new', style: { id: 'a', properties: {} } },
+      ]),
+    ).toThrow('Identidad');
+  });
 });
