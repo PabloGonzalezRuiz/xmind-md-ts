@@ -1,5 +1,7 @@
 # TS-CORE-06.4 · Códec Matrix experimental
 
+**MATRIX-03 — aceptación mínima Desktop completada (03-12-2026).** Ambas salidas directas del escritor V3 abren; copia de etiquetas guardada por usuario conserva 14/14 IDs y rutas, las dos matrices, orientación, bordes y cabeceras explícitas. Solo título de un subtema posicional y titleUnedited cambiaron, más miniatura regenerada; cero diagnósticos. Junto al guardado anterior de columna conservadora (12/12), se acepta el circuito mínimo con 230 pruebas locales. Pendiente edición estructural general y renombrado de cabeceras mediante escritor.
+
 **MATRIX-03 — aceptación parcial Desktop (03-12-2026).** Primera copia deflated de Matrix por columnas reportada como problemática al abrir. Una copia conservadora con método stored y atributos originales sí abrió. Usuario modificó un subtema y guardó: 12/12 IDs y rutas conservados, orientación, bordes y demás atributos intactos; solo cambió título y titleUnedited, y Desktop regeneró miniatura. El adjunto llamado EtiquetasV2 corresponde a la Matrix por columnas, no a la de etiquetas. Incorporada política compartida de reempaquetado que conserva método de compresión por entrada y marca DOS de directorio; no se presume conservación exacta de todos los metadatos ZIP ni causalidad única del fallo. Pendiente comprobar salida del nuevo código y Matrix con etiquetas en Desktop.
 
 ## MATRIX-03 · Reconstrucción vinculada al original
