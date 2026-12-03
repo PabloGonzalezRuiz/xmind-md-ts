@@ -1,5 +1,13 @@
 # TS-CORE-06.4 · Códec Matrix experimental
 
+## MATRIX-03 · Reconstrucción vinculada al original
+
+El códec reconoce ahora `org.xmind.ui.spreadsheet` y `org.xmind.ui.spreadsheet.column`, con orientación filas/columnas y bordes merged/unmerged. Sin definición explícita y sin labels de celdas, proyecta slots posicionales sintéticos que nunca se escriben como cabeceras nativas. Las celdas vacías legítimas mantienen estado missing sin diagnóstico por sí solas; asociaciones ambiguas o etiquetas desconocidas sí se diagnostican.
+
+`formatNativeMatrixMarkdown` y `parseNativeMatrixMarkdown` convierten el transporte JSON en un bloque cercado `xmind-matrix` de Markdown experimental. `writeNativeMatrixTransport(sourceBytes, JSON.stringify(transport))` reconstruye el subárbol original en una copia ZIP, admite exclusivamente cambios de títulos de topics existentes. Comprueba SHA-256 del archivo, inventario de entradas, ruta e identidades, metadatos de hoja, igualdad del resto del subárbol y relectura de salida. Rechaza cambios de otros campos, IDs o topología, incluso si se editan manualmente en el bloque. Miniaturas y XML de compatibilidad se conservan hasta que Desktop los normalice; no es una exportación autónoma ni gramática PMD estable.
+
+Ensayo local con cinco archivos autorizados (seis matrices): reconstrucción sin edición con igualdad JSON completa, y edición de título con todas las identidades/rutas conservadas. No se publican los originales ni derivados privados. Aceptación de apertura y guardado Desktop pendiente.
+
 03-12-2026. Implementación de la proyección nativa propuesta en MATRIX-01. Solo datos sintéticos públicos en el laboratorio; los originales privados del usuario no se publican ni se modifican. No se cambia TreeTable ni el IR histórico.
 
 ```ts

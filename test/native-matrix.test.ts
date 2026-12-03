@@ -7,6 +7,10 @@ import {
   createNativeMatrixTransport,
   parseNativeMatrixTransport,
   compareNativeTopicIdentities,
+  writeNativeMatrixTransport,
+  readNativeXMind,
+  formatNativeMatrixMarkdown,
+  parseNativeMatrixMarkdown,
 } from '../src/core-api.js';
 import type { NativeMatrix } from '../src/core-api.js';
 
@@ -117,5 +121,89 @@ describe('06.4 native Matrix codec candidate', () => {
     expect(m.root.path).toEqual([0, 'rootTopic']);
     expect(m.valid).toBe(true);
     expect(createNativeMatrixTransport(model, m).rootTopic).toEqual(root(fixture));
+  });
+  it('projects positional columns and valid empty slots without generating native labels', () => {
+    const model = make([
+      {
+        id: 's',
+        rootTopic: {
+          id: 'm',
+          structureClass: 'org.xmind.ui.spreadsheet.column',
+          extensions: [
+            {
+              provider: 'org.xmind.ui.extended-style',
+              content: { 'matrix-cell-merging': 'unmerged' },
+            },
+          ],
+          children: {
+            attached: [
+              { id: 'a', title: 'A' },
+              { id: 'b', title: 'B', children: { attached: [{ id: 'c', title: 'C' }] } },
+            ],
+          },
+        },
+      },
+    ]);
+    const m = projectNativeMatrices(model)[0]!;
+    expect([m.orientation, m.layout, m.cellMerging, m.valid]).toEqual([
+      'columns',
+      'positional',
+      'unmerged',
+      true,
+    ]);
+    expect(m.rows.map((r) => r.slots.map((s) => s.topics.map((t) => t.id)))).toEqual([
+      [['a'], []],
+      [['b'], ['c']],
+    ]);
+    const transport = createNativeMatrixTransport(model, m);
+    expect(
+      readNativeXMind(writeNativeMatrixTransport(model.originalBytes(), JSON.stringify(transport)))
+        .content,
+    ).toEqual(model.content);
+  });
+  it('round-trips an opaque subtree and edits only an existing title, preserving other entries', () => {
+    const model = make(fixture);
+    const transport = createNativeMatrixTransport(model, projectNativeMatrices(model)[0]!);
+    const edit = JSON.parse(JSON.stringify(transport));
+    edit.rootTopic.children.attached[0].children.attached[0].title = 'Modificado';
+    const result = readNativeEnvelope(
+      writeNativeMatrixTransport(model.originalBytes(), JSON.stringify(edit)),
+    );
+    expect(projectNativeMatrices(result)[0]!.root.raw).toEqual(edit.rootTopic);
+    expect(
+      compareNativeTopicIdentities(model, result).every(
+        (c) => c.status === 'matched' && !c.pathChanged,
+      ),
+    ).toBe(true);
+    expect(result.entries.find((e) => e.name === 'resources/demo.bin')?.sha256).toBe(
+      model.entries.find((e) => e.name === 'resources/demo.bin')?.sha256,
+    );
+    expect(() =>
+      writeNativeMatrixTransport(
+        model.originalBytes(),
+        JSON.stringify({ ...edit, archiveSha256: '0'.repeat(64) }),
+      ),
+    ).toThrow('MATRIX_WRITE_SOURCE');
+    edit.rootTopic.children.attached[0].id = 'changed';
+    expect(() => writeNativeMatrixTransport(model.originalBytes(), JSON.stringify(edit))).toThrow(
+      'MATRIX_WRITE_IDENTITY',
+    );
+  });
+  it('round-trips the provisional Markdown block without interpreting embedded text', () => {
+    const model = make(fixture);
+    const transport = createNativeMatrixTransport(model, projectNativeMatrices(model)[0]!);
+    const markdown = formatNativeMatrixMarkdown(transport);
+    expect(parseNativeMatrixMarkdown(markdown.replace(/\n/g, '\r\n'))).toEqual(transport);
+    expect(() => parseNativeMatrixMarkdown('Other content\n' + markdown)).toThrow(
+      'MATRIX_MARKDOWN_SHAPE',
+    );
+    expect(
+      readNativeXMind(
+        writeNativeMatrixTransport(
+          model.originalBytes(),
+          JSON.stringify(parseNativeMatrixMarkdown(markdown)),
+        ),
+      ).content,
+    ).toEqual(model.content);
   });
 });

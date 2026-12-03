@@ -7,6 +7,9 @@ import type {
 import type { NativePath } from './native-identities.js';
 
 export const NATIVE_MATRIX_STRUCTURE = 'org.xmind.ui.spreadsheet';
+export const NATIVE_MATRIX_COLUMN_STRUCTURE = 'org.xmind.ui.spreadsheet.column';
+const matrixStructure = (value: unknown) =>
+  value === NATIVE_MATRIX_STRUCTURE || value === NATIVE_MATRIX_COLUMN_STRUCTURE;
 export interface MatrixDiagnostic {
   readonly code: string;
   readonly path: NativePath;
@@ -37,6 +40,9 @@ export interface NativeMatrixRow {
 }
 export interface NativeMatrix {
   readonly kind: 'matrix';
+  readonly orientation: 'rows' | 'columns';
+  readonly layout: 'labeled' | 'positional';
+  readonly cellMerging: 'merged' | 'unmerged';
   readonly sheetKey: string;
   readonly sheetId: string | null;
   readonly root: NativeModelTopic;
@@ -80,7 +86,7 @@ export function projectNativeMatrices(model: NativeEnvelope): readonly NativeMat
         children.set(topic.parentKey, list);
       }
     for (const root of sheet.topics) {
-      if (root.structureClass !== NATIVE_MATRIX_STRUCTURE) continue;
+      if (!matrixStructure(root.structureClass)) continue;
       const diagnostics: MatrixDiagnostic[] = [];
       const issue = (code: string, path: NativePath, detail: string) =>
         diagnostics.push({ code, path: [...path], detail });
@@ -100,7 +106,29 @@ export function projectNativeMatrices(model: NativeEnvelope): readonly NativeMat
               });
         }
       const columns: NativeMatrixColumn[] = [];
-      if (definitions.length !== 1)
+      const rowTopics = children.get(root.key) ?? [];
+      const positional =
+        definitions.length === 0 &&
+        rowTopics.every((row) =>
+          (children.get(row.key) ?? []).every(
+            (cell) => !Array.isArray(cell.raw.labels) || cell.raw.labels.length === 0,
+          ),
+        );
+      if (positional) {
+        const width = rowTopics.reduce(
+          (max, row) => Math.max(max, (children.get(row.key) ?? []).length),
+          0,
+        );
+        for (let i = 0; i <= width; i++)
+          columns.push({
+            key: `position:${i}`,
+            path: root.path,
+            kind: i === 0 ? 'leading-column' : 'column',
+            label: '',
+            raw: {},
+          });
+      }
+      if (!positional && definitions.length !== 1)
         issue(
           'MATRIX_COLUMN_DEFINITION',
           root.path,
@@ -148,16 +176,16 @@ export function projectNativeMatrices(model: NativeEnvelope): readonly NativeMat
         arr.push(col);
         byLabel.set(col.label, arr);
       }
-      for (const arr of byLabel.values())
+      for (const arr of positional ? [] : byLabel.values())
         if (arr.length > 1)
           for (const col of arr) issue('MATRIX_COLUMN_DUPLICATE', col.path, col.label);
       const ordinary = columns.filter((c) => c.kind === 'column');
       const rows: NativeMatrixRow[] = [];
-      for (const row of children.get(root.key) ?? []) {
+      for (const row of rowTopics) {
         checkId(row);
         const cells: NativeMatrixCell[] = [];
         const assigned = new Map<string, NativeModelTopic[]>();
-        for (const cell of children.get(row.key) ?? []) {
+        for (const [cellIndex, cell] of (children.get(row.key) ?? []).entries()) {
           checkId(cell);
           if (Array.isArray(cell.raw.labels) && cell.raw.labels.some((v) => typeof v !== 'string'))
             issue('MATRIX_LABEL_INVALID', cell.path, 'Etiqueta no textual.');
@@ -171,8 +199,11 @@ export function projectNativeMatrices(model: NativeEnvelope): readonly NativeMat
             for (const candidate of candidates) matches.set(candidate.key, candidate);
           }
           const candidates = [...matches.values()];
-          const matched =
-            candidates.length === 1 && candidates[0]!.kind === 'column' ? candidates[0] : undefined;
+          const matched = positional
+            ? columns[cellIndex + 1]
+            : candidates.length === 1 && candidates[0]!.kind === 'column'
+              ? candidates[0]
+              : undefined;
           const status = matched ? 'resolved' : candidates.length ? 'ambiguous' : 'unassigned';
           if (!matched)
             issue(
@@ -196,7 +227,12 @@ export function projectNativeMatrices(model: NativeEnvelope): readonly NativeMat
               : (assigned.get(column.key) ?? []);
           const status =
             topics.length === 1 ? 'resolved' : topics.length > 1 ? 'ambiguous' : 'missing';
-          if (status !== 'resolved')
+          if (
+            status === 'ambiguous' ||
+            (status === 'missing' &&
+              !positional &&
+              cells.some((cell) => cell.status !== 'resolved'))
+          )
             issue(
               status === 'missing' ? 'MATRIX_CELL_MISSING' : 'MATRIX_CELL_DUPLICATE',
               row.path,
@@ -220,6 +256,16 @@ export function projectNativeMatrices(model: NativeEnvelope): readonly NativeMat
       for (const row of rows) checkArray(row.topic);
       matrices.push({
         kind: 'matrix',
+        orientation: root.structureClass === NATIVE_MATRIX_COLUMN_STRUCTURE ? 'columns' : 'rows',
+        layout: positional ? 'positional' : 'labeled',
+        cellMerging: records(root.raw.extensions).some(
+          ([, e]) =>
+            e.provider === 'org.xmind.ui.extended-style' &&
+            object(e.content) &&
+            e.content['matrix-cell-merging'] === 'unmerged',
+        )
+          ? 'unmerged'
+          : 'merged',
         sheetKey: sheet.key,
         sheetId: sheet.id,
         root,
@@ -255,7 +301,7 @@ export function createNativeMatrixTransport(
 ): NativeMatrixTransport {
   const sheet = model.sheets.find((s) => s.key === matrix.sheetKey);
   const root = sheet?.topics.find((t) => t.key === matrix.root.key);
-  if (!sheet || root !== matrix.root || root.structureClass !== NATIVE_MATRIX_STRUCTURE)
+  if (!sheet || root !== matrix.root || !matrixStructure(root.structureClass))
     throw new Error('MATRIX_TRANSPORT_SOURCE: la Matrix no pertenece a esta instantánea.');
   const sheetMetadata = Object.fromEntries(
     Object.entries(sheet.raw).filter(([key]) => key !== 'rootTopic'),
@@ -291,7 +337,7 @@ export function parseNativeMatrixTransport(text: string): NativeMatrixTransport 
     ) ||
     !object(doc.sheetMetadata) ||
     !object(doc.rootTopic) ||
-    doc.rootTopic.structureClass !== NATIVE_MATRIX_STRUCTURE ||
+    !matrixStructure(doc.rootTopic.structureClass) ||
     !Array.isArray(doc.entries) ||
     !doc.entries.every(
       (e) =>
@@ -305,4 +351,19 @@ export function parseNativeMatrixTransport(text: string): NativeMatrixTransport 
   )
     throw new Error('MATRIX_TRANSPORT_SHAPE');
   return freeze(doc as unknown as NativeMatrixTransport);
+}
+
+/** Experimental fenced Markdown transport; not the final PMD grammar. */
+export function formatNativeMatrixMarkdown(transport: NativeMatrixTransport): string {
+  return `\`\`\`xmind-matrix\n${JSON.stringify(transport, null, 2)}\n\`\`\`\n`;
+}
+
+export function parseNativeMatrixMarkdown(markdown: string): NativeMatrixTransport {
+  const text = markdown.replace(/\r\n/g, '\n');
+  const prefix = '```xmind-matrix\n';
+  const suffix = '\n```';
+  const block = text.endsWith('\n') ? text.slice(0, -1) : text;
+  if (!block.startsWith(prefix) || !block.endsWith(suffix))
+    throw new Error('MATRIX_MARKDOWN_SHAPE');
+  return parseNativeMatrixTransport(block.slice(prefix.length, -suffix.length));
 }

@@ -1,5 +1,7 @@
 # TS-CORE · Hoja de ruta estratégica
 
+**MATRIX-03 — Reconstrucción reversible experimental:** [contrato](native-matrix.md). Filas/columnas, posiciones/etiquetas y bordes; transporte Markdown cercado, reempaquetado ligado al origen y edición limitada de títulos. Cinco archivos, seis matrices cotejadas; pendiente Desktop y edición estructural general.
+
 **06.5 — Guardado Desktop validado (03-12-2026):** [evidencia y normalizaciones](native-writer.md). 30 IDs y topología conservados tras edición/guardado, 27 topics originales intactos, relación y propiedades de formato conservadas. Cierre del ensayo incremental TreeTable; no cierre general de escritor Matrix ni enlaces navegables.
 
 **06.5 — Primer escritor incremental (03-12-2026):** [contrato](native-writer.md). Añade subárboles a una copia ZIP/JSON por identidad de hoja y padre; 224 pruebas, typecheck y compilación correctos. Ensayo local con laboratorio TreeTable: 27→28 topics, todas las entradas distintas de content.json conservadas por SHA-256. Pendiente aceptación Desktop, formato y enlaces del piloto; no es escritor Matrix general.

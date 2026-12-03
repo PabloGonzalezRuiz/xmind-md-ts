@@ -85,10 +85,14 @@ export type {
 export { readNativeEnvelope } from './adapters/xmind/native-envelope.js';
 export {
   NATIVE_MATRIX_STRUCTURE,
+  NATIVE_MATRIX_COLUMN_STRUCTURE,
   projectNativeMatrices,
   createNativeMatrixTransport,
   parseNativeMatrixTransport,
+  formatNativeMatrixMarkdown,
+  parseNativeMatrixMarkdown,
 } from './adapters/xmind/native-matrix.js';
+export { writeNativeMatrixTransport } from './adapters/xmind/native-matrix-writer.js';
 export type {
   NativeMatrix,
   NativeMatrixColumn,
