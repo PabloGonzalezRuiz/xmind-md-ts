@@ -1,4 +1,4 @@
-import { strToU8, zipSync } from 'fflate';
+import { repackNativeContent } from './native-repack.js';
 import { equalData } from '../../core/equality.js';
 import type { JsonValue } from '../../../spec/ir-v1.types.js';
 import { readNativeXMind } from './native-reader.js';
@@ -71,10 +71,7 @@ export function writeNativeMatrixTransport(
   if ((!record(container) && !Array.isArray(container)) || !Object.hasOwn(container, key))
     throw new Error('MATRIX_WRITE_TARGET');
   (container as Record<string | number, JsonValue>)[key] = expected;
-  const entries = Object.create(null) as Record<string, Uint8Array>;
-  for (const entry of doc.entries) entries[entry.name] = entry.readBytes();
-  entries['content.json'] = strToU8(JSON.stringify(doc.content));
-  const output = zipSync(entries);
+  const output = repackNativeContent(doc);
   const checked = readNativeXMind(output, options);
   if (
     !equalData(checked.content, doc.content) ||

@@ -1,4 +1,4 @@
-import { strToU8, zipSync } from 'fflate';
+import { repackNativeContent } from './native-repack.js';
 import { readNativeXMind } from './native-reader.js';
 import type { NativeJsonObject, NativeReadOptions, NativeTopicIndex } from './native-reader.js';
 
@@ -135,10 +135,7 @@ export function appendNativeTopics(
   if (!Array.isArray(attached)) throw new Error('Colección attached inválida.');
   if (additions.length)
     parent.raw.children = { ...children, attached: [...attached, ...additions] };
-  const entries = Object.create(null) as Record<string, Uint8Array>;
-  for (const entry of doc.entries) entries[entry.name] = entry.readBytes();
-  entries['content.json'] = strToU8(JSON.stringify(doc.content));
-  const output = zipSync(entries);
+  const output = repackNativeContent(doc);
   // Verify the output with the same bounded reader before returning it.
   const reread = readNativeXMind(output, options);
   for (const entry of doc.entries) {

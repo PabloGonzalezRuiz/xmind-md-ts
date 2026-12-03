@@ -1,5 +1,7 @@
 # TS-CORE-06.4 · Códec Matrix experimental
 
+**MATRIX-03 — aceptación parcial Desktop (03-12-2026).** Primera copia deflated de Matrix por columnas reportada como problemática al abrir. Una copia conservadora con método stored y atributos originales sí abrió. Usuario modificó un subtema y guardó: 12/12 IDs y rutas conservados, orientación, bordes y demás atributos intactos; solo cambió título y titleUnedited, y Desktop regeneró miniatura. El adjunto llamado EtiquetasV2 corresponde a la Matrix por columnas, no a la de etiquetas. Incorporada política compartida de reempaquetado que conserva método de compresión por entrada y marca DOS de directorio; no se presume conservación exacta de todos los metadatos ZIP ni causalidad única del fallo. Pendiente comprobar salida del nuevo código y Matrix con etiquetas en Desktop.
+
 ## MATRIX-03 · Reconstrucción vinculada al original
 
 El códec reconoce ahora `org.xmind.ui.spreadsheet` y `org.xmind.ui.spreadsheet.column`, con orientación filas/columnas y bordes merged/unmerged. Sin definición explícita y sin labels de celdas, proyecta slots posicionales sintéticos que nunca se escriben como cabeceras nativas. Las celdas vacías legítimas mantienen estado missing sin diagnóstico por sí solas; asociaciones ambiguas o etiquetas desconocidas sí se diagnostican.

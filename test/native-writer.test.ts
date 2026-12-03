@@ -59,6 +59,34 @@ describe('06.5 append-only native writer', () => {
   it('returns the original archive for an empty append', () => {
     expect(appendNativeTopics(source, { sheetId: 's', parentId: 'r' }, [])).toEqual(source);
   });
+  it('retains stored and deflated entry methods and records directories as directories', () => {
+    const bytes = zipSync({
+      'content.json': [
+        strToU8(JSON.stringify([{ id: 's', rootTopic: { id: 'r', title: 'Root' } }])),
+        { level: 0 },
+      ],
+      'Thumbnails/': [new Uint8Array(), { level: 0, attrs: 16 }],
+      'Thumbnails/thumbnail.png': [Uint8Array.of(1, 2, 3), { level: 6 }],
+    });
+    const out = appendNativeTopics(bytes, { sheetId: 's', parentId: 'r' }, [
+      { id: 'a', title: 'Added' },
+    ]);
+    const before = readNativeXMind(bytes),
+      after = readNativeXMind(out);
+    expect(after.entries.map((e) => [e.name, e.compression, e.directory])).toEqual(
+      before.entries.map((e) => [e.name, e.compression, e.directory]),
+    );
+    const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
+    let offset = view.getUint32(out.length - 6, true);
+    let directoryFlag = false;
+    while (view.getUint32(offset, true) === 0x02014b50) {
+      const length = view.getUint16(offset + 28, true);
+      const name = new TextDecoder().decode(out.subarray(offset + 46, offset + 46 + length));
+      if (name === 'Thumbnails/') directoryFlag = (view.getUint32(offset + 38, true) & 16) !== 0;
+      offset += 46 + length + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+    }
+    expect(directoryFlag).toBe(true);
+  });
   it('writes styled TreeTable topics, plain notes and native relationships', () => {
     const output = appendNativeTopics(
       source,
