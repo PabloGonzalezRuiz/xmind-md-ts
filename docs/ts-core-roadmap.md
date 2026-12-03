@@ -1,5 +1,7 @@
 # TS-CORE · Hoja de ruta estratégica
 
+**06.5 — Guardado Desktop validado (03-12-2026):** [evidencia y normalizaciones](native-writer.md). 30 IDs y topología conservados tras edición/guardado, 27 topics originales intactos, relación y propiedades de formato conservadas. Cierre del ensayo incremental TreeTable; no cierre general de escritor Matrix ni enlaces navegables.
+
 **06.5 — Primer escritor incremental (03-12-2026):** [contrato](native-writer.md). Añade subárboles a una copia ZIP/JSON por identidad de hoja y padre; 224 pruebas, typecheck y compilación correctos. Ensayo local con laboratorio TreeTable: 27→28 topics, todas las entradas distintas de content.json conservadas por SHA-256. Pendiente aceptación Desktop, formato y enlaces del piloto; no es escritor Matrix general.
 
 **Ampliación 06.5:** notas, etiquetas, estilos explícitos, TreeTable ambas orientaciones y relaciones de hoja. 226 pruebas locales; copia experimental TreeTable 27→30 topics, cero diagnósticos. Pendiente aceptación Desktop y vínculos navegables entre hojas (no confundir con relaciones visuales), escritura Matrix específica y piloto.
