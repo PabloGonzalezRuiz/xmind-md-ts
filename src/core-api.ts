@@ -76,6 +76,13 @@ export type { IrDocument, JsonValue } from '../spec/ir-v1.types.js';
 /** Version of the library surface, independent of the IR schema/profile. */
 export const coreApiVersion = applicationVersion;
 export { readNativeXMind, NativeReadError } from './adapters/xmind/native-reader.js';
+export {
+  DESCRIPTIVE_MARKER_SHA256,
+  descriptiveMarkerPng,
+  projectNativeDescriptiveTreeTable,
+  applyNativeDescriptiveTreeTable,
+} from './adapters/xmind/native-descriptive.js';
+export type { DescriptiveTreeTableProjection } from './adapters/xmind/native-descriptive.js';
 export { appendNativeTopics } from './adapters/xmind/native-writer.js';
 export type {
   NativeAppendTopic,
