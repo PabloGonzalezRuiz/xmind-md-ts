@@ -42,7 +42,10 @@ const profile = {
   'shape-class': 'org.xmind.internal.topicShape.treeTableCell',
 };
 
-function markerIds(sheet: NativeSheet, resources: ReadonlyMap<string, string>): string[] {
+export function nativeDescriptiveMarkerIds(
+  sheet: NativeSheet,
+  resources: ReadonlyMap<string, string>,
+): string[] {
   return records(sheet.raw.customMarkerGroups).flatMap((g) =>
     records(g.markers).flatMap((m) =>
       typeof m.id === 'string' &&
@@ -92,7 +95,10 @@ export function projectNativeDescriptiveTreeTable(
 ): DescriptiveTreeTableProjection {
   const doc = readNativeXMind(input, options);
   const { sheet, root, nodes } = table(doc, sheetId, rootId);
-  const ids = markerIds(sheet, new Map(doc.entries.map((e) => [e.name, e.sha256])));
+  const ids = nativeDescriptiveMarkerIds(
+    sheet,
+    new Map(doc.entries.map((e) => [e.name, e.sha256])),
+  );
   const markdown = nodes
     .map((n) => {
       const level = (n.path.length - root.path.length) / 3;
@@ -165,7 +171,7 @@ export function applyNativeDescriptiveTreeTable(
   const doc = readNativeXMind(input, options);
   const { sheet, nodes } = table(doc, transport.sheetId, transport.rootId);
   const entries = new Map(doc.entries.map((e) => [e.name, e.sha256]));
-  const ids = markerIds(sheet, entries);
+  const ids = nativeDescriptiveMarkerIds(sheet, entries);
   const createMarker = after.some((x) => x.marked) && !ids.length;
   if (createMarker) {
     if (entries.has(resourcePath) && entries.get(resourcePath) !== DESCRIPTIVE_MARKER_SHA256)

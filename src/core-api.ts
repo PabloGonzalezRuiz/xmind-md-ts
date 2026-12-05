@@ -83,6 +83,13 @@ export {
   applyNativeDescriptiveTreeTable,
 } from './adapters/xmind/native-descriptive.js';
 export type { DescriptiveTreeTableProjection } from './adapters/xmind/native-descriptive.js';
+export {
+  ORIGINAL_ENUMERATION_MARKER_SHA256,
+  originalEnumerationMarkerPng,
+  projectNativeEnumerationTreeTable,
+  applyNativeOriginalEnumeration,
+} from './adapters/xmind/native-enumeration.js';
+export type { NativeEnumerationProjection } from './adapters/xmind/native-enumeration.js';
 export { appendNativeTopics } from './adapters/xmind/native-writer.js';
 export type {
   NativeAppendTopic,
