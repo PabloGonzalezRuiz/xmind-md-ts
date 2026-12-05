@@ -1,5 +1,7 @@
 # TS-CORE · Hoja de ruta estratégica
 
+**STYLE-01 — 05-12-2026:** puente descriptivo validado con V10 en Desktop, catálogo XRB v0.3 instalado y marcador de distinto UUID reconocido por su recurso. [Contrato y límites](native-descriptive.md). Siguiente STYLE-02 agente semántico externo, sin ampliar el códec general durante la pausa.
+
 **MATRIX-03 — Reconstrucción reversible experimental:** [contrato](native-matrix.md). Filas/columnas, posiciones/etiquetas y bordes; transporte Markdown cercado, reempaquetado ligado al origen y edición limitada de títulos. Cinco archivos, seis matrices cotejadas; pendiente Desktop y edición estructural general.
 
 **06.5 — Guardado Desktop validado (03-12-2026):** [evidencia y normalizaciones](native-writer.md). 30 IDs y topología conservados tras edición/guardado, 27 topics originales intactos, relación y propiedades de formato conservadas. Cierre del ensayo incremental TreeTable; no cierre general de escritor Matrix ni enlaces navegables.

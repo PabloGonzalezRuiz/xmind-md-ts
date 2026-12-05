@@ -10,6 +10,8 @@ Revisión visual: Pablo confirma que el icono V1 aparece en Desktop pero resulta
 
 Validación local del 05-12-2026: 232 pruebas del núcleo correctas; tipos, lint y compilación correctos. Ensayo privado con la V3: 48 nodos de la tabla, cinco descripciones seleccionadas explícitamente para la prueba, dos viajes estables, cero diagnósticos. El archivo original no se modifica ni se publica. Pendiente comprobar que el cliente Desktop conserva el PNG exacto al importar el marcador por su interfaz y guardar.
 
+**Validación Desktop completada en el alcance STYLE-01:** V8 guardada conservó marcador, grupo, PNG y UUID. El mapa con 43 iconos aplicados no instaló el catálogo local. XRB v0.3 instaló los siete grupos respetando nombres y opciones de cambio según Pablo. La V9 añadió DESCRIPTIVO con UUID distinto, fondo azul y tachado; el motor identificó seis celdas por huella del PNG, normalizó el estilo, conservó 51 IDs y el hijo PRUEBA, dos viajes estables y cero diagnósticos. Pablo confirmó visualmente V10. No publicar los originales. Integración general de PMD, edición estructural y wiki pendiente.
+
 ## Futuro: sustitución determinista de ramas de la wiki
 
 Separar este flujo de la IA y del agente de estilo. Exportar una rama con un identificador permanente del destino wiki (UUID documental, no nombre ni ruta), ID de raíz, ID de exportación, versión de formato y revisión/huella de la rama original. Guardar esa identidad en metadatos de transporte que sobrevivan a guardar como en XMind; verificar experimentalmente dónde es más fiable conservarla. Mantener el ID de la rama independiente de nombres, ubicación y de los IDs internos XMind individuales.
