@@ -6,6 +6,8 @@ La proyección devuelve una lista Markdown compatible con TreeTable, con anotaci
 
 El estilo se normaliza al perfil V3; una palabra por línea en el título descriptivo. Los otros nodos y recursos no se transforman. Quitar el marcador retira la semántica, no recupera un estilo previo arbitrario. La validación Desktop sigue pendiente.
 
+Revisión visual: Pablo confirma que el icono V1 aparece en Desktop pero resulta demasiado tenue sobre gris. V2 ensaya una D negra con círculo negro y fondo blanco; V3 adopta una D blanca sobre círculo negro sólido y exterior transparente. El conversor identifica las tres variantes por su huella, y usa V3 para nuevas definiciones.
+
 Validación local del 05-12-2026: 232 pruebas del núcleo correctas; tipos, lint y compilación correctos. Ensayo privado con la V3: 48 nodos de la tabla, cinco descripciones seleccionadas explícitamente para la prueba, dos viajes estables, cero diagnósticos. El archivo original no se modifica ni se publica. Pendiente comprobar que el cliente Desktop conserva el PNG exacto al importar el marcador por su interfaz y guardar.
 
 ## Futuro: sustitución determinista de ramas de la wiki
