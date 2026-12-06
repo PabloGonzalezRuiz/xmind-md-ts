@@ -90,6 +90,12 @@ export {
   applyNativeOriginalEnumeration,
 } from './adapters/xmind/native-enumeration.js';
 export type { NativeEnumerationProjection } from './adapters/xmind/native-enumeration.js';
+export {
+  exportNativeTreeTablePmd,
+  restoreNativeTreeTablePmd,
+  editNativeTreeTablePmd,
+} from './adapters/xmind/native-treetable-pmd.js';
+export type { NativeTreeTablePmd } from './adapters/xmind/native-treetable-pmd.js';
 export { appendNativeTopics } from './adapters/xmind/native-writer.js';
 export type {
   NativeAppendTopic,

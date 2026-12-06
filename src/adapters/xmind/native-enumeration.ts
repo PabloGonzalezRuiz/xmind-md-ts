@@ -94,7 +94,10 @@ export function projectNativeEnumerationTreeTable(
       } else if (
         t.numbering &&
         obj(t.numbering.content) &&
-        t.numbering.content.pattern === 'numeral-arabic'
+        t.numbering.content.pattern === 'numeral-arabic' &&
+        Object.keys(t.numbering.content).every((k) => k === 'pattern' || k === 'tiered') &&
+        (t.numbering.content.tiered === undefined ||
+          typeof t.numbering.content.tiered === 'boolean')
       ) {
         attrs.push('numbering=arabic');
         if (t.numbering.content.tiered === true) attrs.push('tiered=true');
@@ -109,7 +112,9 @@ export function projectNativeEnumerationTreeTable(
       const title = t.title
         .trim()
         .replace(/\s+/gu, ' ')
+        .replaceAll('&', '&amp;')
         .replace(/[\\[\]*_<>~`]/g, '\\$&')
+        .replace(/^([+#-])(?=\s)/, '\\$1')
         .replace(/^(\d+)([.)])(?=\s)/, '$1\\$2');
       return `${'  '.repeat(level)}- ${title} [${attrs.join('; ')}]`;
     })
