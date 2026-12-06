@@ -30,6 +30,62 @@ type Options = {
 
 const EXIT = { success: 0, invalid: 1, usage: 2, internal: 3 } as const;
 
+type DiagnosticPhase =
+  | 'arguments'
+  | 'input.read'
+  | 'input.parse'
+  | 'ir.validate'
+  | 'output.prepare'
+  | 'output.serialize'
+  | 'output.write'
+  | 'xmind.export'
+  | 'svg.export';
+type DiagnosticEvent = {
+  phase: DiagnosticPhase;
+  outcome: 'start' | 'ok' | 'error';
+  elapsedMs: number;
+  code?: string;
+};
+const diagnosticEvents: DiagnosticEvent[] = [];
+const diagnosticStart = Date.now();
+let diagnosticJson = false;
+let activePhase: DiagnosticPhase | undefined;
+function diagnosticEvent(
+  phase: DiagnosticPhase,
+  outcome: DiagnosticEvent['outcome'],
+  code?: string,
+): void {
+  if (!diagnosticJson) return;
+  diagnosticEvents.push({
+    phase,
+    outcome,
+    elapsedMs: Math.max(0, Math.round((Date.now() - diagnosticStart) / 100) * 100),
+    ...(code ? { code } : {}),
+  });
+}
+function stage(phase: DiagnosticPhase): void {
+  if (activePhase) diagnosticEvent(activePhase, 'ok');
+  activePhase = phase;
+  diagnosticEvent(phase, 'start');
+}
+function humanDiagnostic(message: string): void {
+  if (!diagnosticJson) process.stderr.write(message);
+}
+function finishDiagnostic(code?: string): void {
+  if (!diagnosticJson) return;
+  if (activePhase) diagnosticEvent(activePhase, code ? 'error' : 'ok', code);
+  const revision = process.env.GITHUB_SHA;
+  process.stderr.write(
+    JSON.stringify({
+      schemaVersion: 1,
+      tool: 'xmind-md-ts',
+      version: applicationVersion,
+      revision: revision && /^[a-f0-9]{40}$/.test(revision) ? revision : 'local',
+      events: diagnosticEvents,
+    }) + '\n',
+  );
+}
+
 class UsageError extends Error {}
 class InputError extends Error {}
 class IoError extends Error {}
@@ -49,6 +105,7 @@ Opciones:
   --input-format     Formato de entrada para stdin o para forzar la detección: markdown o json.
   --format           Formato de exportación: json (por defecto), xmind o svg.\n  --export-mode      Política XMind/SVG: strict (por defecto) o compatible (permite pérdidas diagnosticadas).
   --asset-root       Directorio permitido para resolver assets relativos durante la validación.
+  --diagnostics-json Emite solo un diagnóstico técnico saneado por stderr (sin rutas ni contenido).
   -h, --help         Muestra esta ayuda.
   --version          Muestra la versión.
 
@@ -204,7 +261,7 @@ function reportDiagnostics(
       : diagnostic.line === undefined
         ? ''
         : ` (línea ${diagnostic.line}${diagnostic.column === undefined ? '' : `, columna ${diagnostic.column}`})`;
-    process.stderr.write(`[${diagnostic.code}]${location} ${diagnostic.message}\n`);
+    humanDiagnostic(`[${diagnostic.code}]${location} ${diagnostic.message}\n`);
   }
 }
 
@@ -225,7 +282,9 @@ async function loadIr(options: Options): Promise<{
   ir: unknown;
   warnings: ReturnType<typeof parseMarkdownWithDiagnostics>['diagnostics'];
 }> {
+  stage('input.read');
   const source = await readInput(options.input);
+  stage('input.parse');
   const inputFormat = detectInputFormat(options.input, options.inputFormat);
   if (inputFormat === 'json') return { ir: parseJson(source), warnings: [] };
 
@@ -242,7 +301,7 @@ async function loadIr(options: Options): Promise<{
         parserError.line === undefined
           ? ''
           : ` (línea ${parserError.line}${parserError.column === undefined ? '' : `, columna ${parserError.column}`})`;
-      process.stderr.write(`[${parserError.code}]${location} ${parserError.message}\n`);
+      humanDiagnostic(`[${parserError.code}]${location} ${parserError.message}\n`);
       throw new InputError('No se pudo interpretar el Markdown.');
     }
     throw error;
@@ -265,6 +324,7 @@ async function run(options: Options): Promise<void> {
   const { ir, warnings } = await loadIr(options);
   if (warnings.length) reportDiagnostics(warnings);
 
+  stage('ir.validate');
   const validation = validateIrDocumentComplete(ir, {
     ...(options.assetRoot ? { assetRootDirectory: resolve(options.assetRoot) } : {}),
   });
@@ -276,6 +336,7 @@ async function run(options: Options): Promise<void> {
   }
 
   if (options.command === 'export' && options.format !== 'json') {
+    stage('output.prepare');
     const extension = options.format === 'xmind' ? '.xmind' : '.svg';
     const outputPath =
       options.output ??
@@ -291,6 +352,7 @@ async function run(options: Options): Promise<void> {
       );
     }
     if (options.format === 'xmind') {
+      stage('xmind.export');
       const result = await exportXMindFile(ir as IrDocument, {
         outputPath: resolve(outputPath),
         mode: options.exportMode,
@@ -298,6 +360,7 @@ async function run(options: Options): Promise<void> {
       reportDiagnostics(result.diagnostics);
       process.stdout.write(`Paquete XMind generado: ${result.outputPath}\n`);
     } else {
+      stage('svg.export');
       const result = await exportSvgFile(ir as IrDocument, {
         outputPath: resolve(outputPath),
         mode: options.exportMode,
@@ -308,7 +371,9 @@ async function run(options: Options): Promise<void> {
     return;
   }
 
+  stage('output.serialize');
   const json = serializeIrJson(ir as IrDocument);
+  stage('output.prepare');
   if (options.output && options.input !== '-') {
     const inputPath = resolve(options.input);
     const outputPath = resolve(options.output);
@@ -316,15 +381,18 @@ async function run(options: Options): Promise<void> {
       throw new UsageError('La ruta de salida no puede sobrescribir el archivo de entrada.');
     }
   }
+  stage('output.write');
   await writeOutput(json, options.output);
 
   if (options.command === 'parse') {
-    process.stderr.write(`Markdown convertido a IR JSON: ${options.output ?? 'stdout'}\n`);
+    humanDiagnostic(`Markdown convertido a IR JSON: ${options.output ?? 'stdout'}\n`);
   }
 }
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
+  const supplied = process.argv.slice(2);
+  diagnosticJson = supplied.includes('--diagnostics-json');
+  const args = supplied.filter((arg) => arg !== '--diagnostics-json');
   if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
     process.stdout.write(HELP);
     return;
@@ -335,32 +403,42 @@ async function main(): Promise<void> {
   }
 
   try {
+    stage('arguments');
     const options = parseArguments(args);
     await run(options);
+    finishDiagnostic();
   } catch (error) {
+    let diagnosticCode: string;
     if (error instanceof UsageError) {
-      process.stderr.write(`Error de uso: ${error.message}\nConsulta "xmind-md --help".\n`);
+      diagnosticCode = 'USAGE_ERROR';
+      humanDiagnostic(`Error de uso: ${error.message}\nConsulta "xmind-md --help".\n`);
       process.exitCode = EXIT.usage;
     } else if (error instanceof XMindExportError) {
+      diagnosticCode = 'XMIND_EXPORT_ERROR';
       reportDiagnostics(error.diagnostics);
-      process.stderr.write(`Error de exportación XMind: ${error.message}\n`);
+      humanDiagnostic(`Error de exportación XMind: ${error.message}\n`);
       process.exitCode = EXIT.invalid;
     } else if (error instanceof SvgExportError) {
+      diagnosticCode = 'SVG_EXPORT_ERROR';
       reportDiagnostics(error.diagnostics);
-      process.stderr.write(`Error de exportación SVG: ${error.message}\n`);
+      humanDiagnostic(`Error de exportación SVG: ${error.message}\n`);
       process.exitCode = EXIT.invalid;
     } else if (error instanceof InputError) {
+      diagnosticCode = 'INPUT_ERROR';
       if (error.message !== 'El documento no supera la validación.') {
-        process.stderr.write(`Error de entrada: ${error.message}\n`);
+        humanDiagnostic(`Error de entrada: ${error.message}\n`);
       }
       process.exitCode = EXIT.invalid;
     } else if (error instanceof IoError) {
-      process.stderr.write(`Error de E/S: ${error.message}\n`);
+      diagnosticCode = 'IO_ERROR';
+      humanDiagnostic(`Error de E/S: ${error.message}\n`);
       process.exitCode = EXIT.usage;
     } else {
-      process.stderr.write(`Error interno: ${errorMessage(error)}\n`);
+      diagnosticCode = 'INTERNAL_ERROR';
+      humanDiagnostic(`Error interno: ${errorMessage(error)}\n`);
       process.exitCode = EXIT.internal;
     }
+    finishDiagnostic(diagnosticCode);
   }
 }
 

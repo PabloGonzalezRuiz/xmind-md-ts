@@ -48,6 +48,35 @@ describe('CLI', () => {
     expect(version.stdout.trim()).toBe('0.1.0');
   });
 
+  it('emite diagnóstico de lectura fallida sin exponer ruta ni texto', () => {
+    const result = execute(['parse', join(directory, 'SECRET.md'), '--diagnostics-json']);
+    expect(result.status).toBe(2);
+    const report = JSON.parse(result.stderr) as {
+      events: Array<{ phase: string; outcome: string; code?: string }>;
+    };
+    expect(report.events.at(-1)).toMatchObject({
+      phase: 'input.read',
+      outcome: 'error',
+      code: 'IO_ERROR',
+    });
+    expect(result.stderr).not.toContain('SECRET');
+    expect(result.stderr).not.toContain(directory);
+  });
+
+  it('emite fases de parseo y validación sin alterar stdout ni incluir contenido', () => {
+    const result = execute(['parse', markdownPath, '--diagnostics-json']);
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout)).toBeTruthy();
+    const report = JSON.parse(result.stderr) as {
+      events: Array<{ phase: string; outcome: string }>;
+    };
+    expect(report.events).toContainEqual(
+      expect.objectContaining({ phase: 'ir.validate', outcome: 'ok' }),
+    );
+    expect(report.events.at(-1)).toMatchObject({ phase: 'output.write', outcome: 'ok' });
+    expect(result.stderr).not.toContain('Mapa de prueba');
+  });
+
   it('convierte Markdown a JSON IR y conserva el árbol', async () => {
     const result = execute(['parse', markdownPath, '--output', jsonPath]);
 

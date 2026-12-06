@@ -1,5 +1,9 @@
 # Auditoría del proyecto y registro de continuidad
 
+## OBS-01 · 06-12-2026
+
+Diagnóstico saneado opcional de CLI por fases con `--diagnostics-json`, preservando salida y código de retorno; sin transmisión ni contenido. Pruebas de fallo de E/S y recorrido correcto. Sigue pendiente ampliar catálogo y correlación interna en PMD, ZIP, códec y validadores sin alterar el contrato existente. Toda nueva fase debe aportar código estable y regresión de error con privacidad comprobada, en coordinación con AstroXmind.
+
 ## Continuidad 02-12-2026 · TS-CORE-03
 
 [Inventario](audits/2026-12-02-ts-core-03.md): 21 capacidades, matriz CV y propietarios. Siguiente TS-CORE-04, portar parser PMD tras contraste Python/TS/AX. Seguridad final en 09 y publicación en 10; mantener controles básicos. No se modificó código.

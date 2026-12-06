@@ -1,5 +1,7 @@
 # TS-CORE · Hoja de ruta estratégica
 
+**OBS-01 — 06-12-2026:** prioridad transversal de AstroXmind; CLI con informe estructurado opcional por fases y pruebas de privacidad. Completar códigos internos del núcleo, pruebas de errores y correlación en futuras entregas; no cambiar el pin del consumidor sin verificar regresiones y CI.
+
 **STYLE-01 — 05-12-2026:** puente descriptivo validado con V10 en Desktop, catálogo XRB v0.3 instalado y marcador de distinto UUID reconocido por su recurso. [Contrato y límites](native-descriptive.md). Siguiente STYLE-02 agente semántico externo, sin ampliar el códec general durante la pausa.
 
 **MATRIX-03 — Reconstrucción reversible experimental:** [contrato](native-matrix.md). Filas/columnas, posiciones/etiquetas y bordes; transporte Markdown cercado, reempaquetado ligado al origen y edición limitada de títulos. Cinco archivos, seis matrices cotejadas; pendiente Desktop y edición estructural general.

@@ -2,6 +2,10 @@
 
 La CLI coordina el parser Markdown, el pipeline de validación y los adaptadores. No duplica reglas de parsing ni de validación.
 
+## Diagnóstico técnico OBS-01
+
+`xmind-md parse ejemplo.md --diagnostics-json` (también `validate` y `export`) conserva stdout y código de retorno y sustituye los diagnósticos humanos de stderr por un JSON de esquema 1. Incluye versión, revisión si CI la proporciona, fases de argumentos, lectura, parseo, validación IR, preparación, serialización, escritura y exportación XMind/SVG, tiempo relativo y código estable en el fallo. No incluye nombres de archivo, argumentos, mensajes libres, contenido ni rutas; compartir solo stderr en este modo, no stdout. Sin la opción, la CLI conserva los mensajes habituales. No hay envío remoto ni almacenamiento persistente. Los detalles internos y advertencias de adaptadores mantienen su diagnóstico habitual en modo normal; ampliar el catálogo estructurado cuando se instrumenten.
+
 ## Requisitos
 
 - Node.js 24 o posterior.
