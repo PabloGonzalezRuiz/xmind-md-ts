@@ -87,12 +87,19 @@ describe('Native original enumeration', () => {
     const removed = applyNativeOriginalEnumeration(output, after, []);
     expect(projectNativeEnumerationTreeTable(removed, 's', 'r').markdown).toEqual(before.markdown);
   });
-  it('rejects unknown identities, stale projections and explicit native counters on originals', () => {
+  it('rejects unknown identities and stale projections; accepts marked native counters', () => {
     const p = projectNativeEnumerationTreeTable(source, 's', 'r');
     expect(() => applyNativeOriginalEnumeration(source, p, ['unknown'])).toThrow('ENUM_SCOPE');
     expect(() =>
       applyNativeOriginalEnumeration(source, { ...p, archiveSha256: 'bad' }, ['a']),
     ).toThrow('ENUM_SOURCE');
-    expect(() => applyNativeOriginalEnumeration(source, p, ['b'])).toThrow('ENUM_COUNTER_CONFLICT');
+    const output = applyNativeOriginalEnumeration(source, p, ['b']);
+    const after = projectNativeEnumerationTreeTable(output, 's', 'r');
+    expect(after.markdown).toContain('1\\. Editorial [numberingOrigin=original; numbering=none]');
+    expect(after.topics.find((t) => t.id === 'b')?.title).toBe('Editorial');
+    expect(after.diagnostics).toEqual([{ id: 'f', code: 'ENUM_NATIVE_UNMAPPED' }]);
+    expect(after.topics.find((t) => t.id === 'b')?.numbering).toEqual(
+      p.topics.find((t) => t.id === 'b')?.numbering,
+    );
   });
 });

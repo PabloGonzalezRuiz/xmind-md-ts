@@ -5,10 +5,12 @@ import type { NativeJsonObject, NativeReadOptions, NativeSheet } from './native-
 import { nativeDescriptiveMarkerIds } from './native-descriptive.js';
 
 export const ORIGINAL_ENUMERATION_MARKER_SHA256 =
+  '3d5fc304e406fec5674e3201b318c98317d95a454153170991e43d8156299bf6';
+const legacyMarkerSha256 =
   'a2a6b5d10310c22dd90368b3e290a330e1a46846a5d2c0578093368e20536431';
 const markerResource = `resources/${ORIGINAL_ENUMERATION_MARKER_SHA256}.png`;
 const markerBase64 =
-  'iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAADBUlEQVR4nO2cWXLDIBBEJ6kczD65fbPki4pKBolllgb6/dtAPwYk2UiEEEII6eMrugMtPB6P357Pvd/vacYJ29He8GtBlQTVKWsJJZDkQHQkSsQZBDFhHUCRUCJKjnuj6CLOeIv59mxsNhki/n12sT+jiBwe1WJeIavIEPEZi5nxlUTksKoWkwpZXYaI3RjVhewgI2ExVlUhO8lIaI9ZTciOMhKaY1cRsrOMhFYGw0Io4x+NLIaEUMYno5l0C6GMMiPZdN3cRMl4vV5dn3s+n8o9qaPn5vHHoiOa9EoofUeUnFqaDXpVh4aIK7zEtFZJ0x6yigyvNkTaM3P9PaQGr6C826qlWohHdUQE5NFmS3ZVQlaV4dl2bYYQSxbC0oHQB5GKqyzr6mgNovXqyPr7W7m76goV0hLWaFCebV1xJwRiybpDIyD0G8LEpRCE6tAMsva7LPeTu0yhK8RiVqNXSlFI9NNcy+CipVxlG1IhKJeYV0T1EXLJ8pjB0VVSIiskernagVLGkBWyMxQCBoWAQSFgfAjhhu5HLmtWCBgUAgaFgEEhYFAIGBQCBoWAQSFgUAgYFAIGhYBBIWBQCBgfQhDeqrYLuaxZIWBQCBgUAgaFgJEVwo3dnlLGrBAwIIWsdCy6laIQy2UL9X+1R6JOUUFWiIjtDEatDpEbIdGbu0Vw0TJgzxhGHC+LOEbXCuySdUT7jUDIVC1JCIc/EzOfU6/ZAsKFiODM3uiXBohULlnWmzvCZTCCDJGGPWRlKSgyRMA29QgpCNV5pEmIx32JZ0AebZm+4q+ngR5WORa91FtJU2DaV2BoS9SZ7tkecfRtpvf29q4kQ8sPzyPmGVnWh66yoh8+IjKayfBlL6X8o5GFyn0IpehloHZjuLMUzbGr3qnvKEV7zOqPTnaSYjFWk2dZO0ixGqN5cKvdq1hPNvOnvStVi8dYXMOatVo8J5Xr7yEzVot3n8MCQq+WqMkDMWNR5CBUcHgHjkSJQRCRgOnIGWs5SBKOQHaqRK8k1PAJIYQQTf4A1PRTtaQuHgMAAAAASUVORK5CYII=';
+  'iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAA20lEQVR4nO3awQ6CMBBF0dH/ZsWH68rEkGiClvCGnrOVRe3tsGioAgAAAAAAAAAAAAAAAAAAiHY7ewH/WJbl8em3dV1b/reWi/4WYqtbmPvZC9hrT4xfnj9bm9MzYmM7TEu7Cbm6FkFGvXY6vL7ig4zexPQo8UFmEx3kqNOcPCXRQWYkSBhBwggSRpAwgoSJDnLU3VPynVZ0kBnFBxl9mpOno6pBkKpxm5geo6pJkJnEn5itX+6hOkzGS7sJ2bu5nWJUNZyQd1f86gQAAAAAAAAAAAAAAAAAANh6AlfINCpctU51AAAAAElFTkSuQmCC';
 export const originalEnumerationMarkerPng = () =>
   Uint8Array.from(atob(markerBase64), (c) => c.charCodeAt(0));
 const obj = (v: unknown): v is NativeJsonObject =>
@@ -24,7 +26,9 @@ function markedIds(sheet: NativeSheet, hashes: ReadonlyMap<string, string>): str
     records(g.markers).flatMap((m) =>
       typeof m.id === 'string' &&
       typeof m.resource === 'string' &&
-      hashes.get(m.resource.replace(/^xap:/, '')) === ORIGINAL_ENUMERATION_MARKER_SHA256
+      [ORIGINAL_ENUMERATION_MARKER_SHA256, legacyMarkerSha256].includes(
+        hashes.get(m.resource.replace(/^xap:/, '')) ?? '',
+      )
         ? [m.id]
         : [],
     ),
@@ -83,33 +87,50 @@ export function projectNativeEnumerationTreeTable(
     numbering: numberExtension(n.raw),
   }));
   const diagnostics: NativeEnumerationProjection['diagnostics'] = [];
+  const counters = new Map<string, number>();
+  const paths = new Map<string, string>();
   const markdown = topics
     .map((t, i) => {
-      const level = (nodes[i]!.path.length - root.path.length) / 3;
+      const node = nodes[i]!;
+      const level = (node.path.length - root.path.length) / 3;
       const attrs: string[] = [];
-      if (t.original) {
-        attrs.push('numberingOrigin=original', 'numbering=none');
-        if (!prefix.test(t.title)) diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
-        if (t.numbering) diagnostics.push({ id: t.id, code: 'ENUM_MARKER_COUNTER_CONFLICT' });
-      } else if (
-        t.numbering &&
-        obj(t.numbering.content) &&
-        t.numbering.content.pattern === 'numeral-arabic' &&
-        Object.keys(t.numbering.content).every((k) => k === 'pattern' || k === 'tiered') &&
-        (t.numbering.content.tiered === undefined ||
-          typeof t.numbering.content.tiered === 'boolean')
-      ) {
-        attrs.push('numbering=arabic');
-        if (t.numbering.content.tiered === true) attrs.push('tiered=true');
+      const content = t.numbering?.content;
+      const mapped =
+        obj(content) &&
+        content.pattern === 'numeral-arabic' &&
+        Object.keys(content).every((k) => k === 'pattern' || k === 'tiered') &&
+        (content.tiered === undefined || typeof content.tiered === 'boolean');
+      let displayTitle = t.title;
+      if (mapped && obj(content)) {
+        const parent = JSON.stringify(node.path.slice(0, -3));
+        const ordinal = (counters.get(parent) ?? 0) + 1;
+        counters.set(parent, ordinal);
+        const parentNumber = paths.get(parent);
+        const value =
+          content.tiered === true && parentNumber ? `${parentNumber}.${ordinal}` : String(ordinal);
+        paths.set(JSON.stringify(node.path), value);
+        if (t.original) {
+          attrs.push('numberingOrigin=original', 'numbering=none');
+          displayTitle = `${value}. ${t.title}`;
+          if (prefix.test(t.title))
+            diagnostics.push({ id: t.id, code: 'ENUM_MARKER_COUNTER_CONFLICT' });
+        } else {
+          attrs.push('numbering=arabic');
+          if (ordinal !== 1) attrs.push(`start=${ordinal}`);
+          if (content.tiered === true) attrs.push('tiered=true');
+        }
       } else {
-        attrs.push('numbering=none');
+        if (t.original) {
+          attrs.push('numberingOrigin=original', 'numbering=none');
+          if (!prefix.test(t.title)) diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
+        } else attrs.push('numbering=none');
         if (t.numbering) diagnostics.push({ id: t.id, code: 'ENUM_NATIVE_UNMAPPED' });
       }
       if (t.descriptive) attrs.push('role=descriptor');
       else if (i === 0 && root.structureClass === 'org.xmind.ui.treetable.toptitle')
         attrs.push('role=heading');
       // Escaping prevents a literal numeric prefix from becoming a nested list.
-      const title = t.title
+      const title = displayTitle
         .trim()
         .replace(/\s+/gu, ' ')
         .replaceAll('&', '&amp;')
@@ -142,7 +163,11 @@ export function applyNativeOriginalEnumeration(
     [...requested].some((id) => !expected.topics.some((t) => t.id === id))
   )
     throw Error('ENUM_SCOPE');
-  if (expected.topics.some((t) => requested.has(t.id) && !t.original && t.numbering))
+  if (
+    expected.topics.some(
+      (t) => requested.has(t.id) && !t.original && t.numbering && prefix.test(t.title),
+    )
+  )
     throw Error('ENUM_COUNTER_CONFLICT');
   if (expected.topics.every((t) => t.original === requested.has(t.id))) return input;
   const doc = readNativeXMind(input, options);

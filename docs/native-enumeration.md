@@ -7,3 +7,7 @@ El recurso canónico de 100×100 píxeles (O blanca, círculo gris oscuro) ident
 `applyNativeOriginalEnumeration` solo permite modificar la asignación del marcador de los IDs explícitamente seleccionados, en una copia ligada a la huella y proyección del archivo. Conserva títulos, orden, IDs, extensiones, estilos y otros marcadores. Añade recurso y manifiesto, verifica relectura y rechaza selección ajena a la tabla o combinación nueva con contador automático. No equivale a escritor general de PMD ni a importación en catálogo wiki.
 
 Prueba experimental privada sobre artículo 159: cinco prefijos de apartado marcados, 51 IDs/títulos/rutas preservados, CRC correcto, cero diagnósticos; falta abrir/guardar en Desktop y cotejar el PNG importado. Mantener el original privado. Probar formatos automáticos nativos alfabéticos, romanos, viñetas y delimitadores con muestras reales antes de fijar sus mapeos; `numeral-arabic` es el único patrón automático confirmado en esta entrega. No certificar TT-05 ni TT-06.
+
+## TT-05 · Numeración nativa con marcador gris
+
+El marcador v0.5 y el legado se reconocen por SHA-256 del PNG. Se acepta marcador original junto con contador arábigo nativo: la proyección añade el número visible sin alterar el título nativo; la restauración conserva la extensión. Los contadores mixtos comparten ordinal entre hermanos. La edición de títulos proyectados requiere adaptar el puente Astro; no certificar todavía ese flujo. Patrones alternativos y combinaciones jerárquicas no verificadas en Desktop permanecen pendientes.
