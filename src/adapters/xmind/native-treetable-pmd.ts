@@ -126,8 +126,7 @@ export function editNativeTreeTablePmd(
       nativeExtension(props.extensions).original = change.original;
     if (change?.title !== undefined && (!change.title.trim() || /\r/.test(change.title)))
       throw Error('TT05_TITLE_AMBIGUOUS');
-    if (change?.title !== undefined)
-      nativeExtension(props.extensions).editedTitle = change.title;
+    if (change?.title !== undefined) nativeExtension(props.extensions).editedTitle = change.title;
     const title = change?.title === undefined ? t.title : heading(change.title);
     lines.push(
       ':::pmd',
