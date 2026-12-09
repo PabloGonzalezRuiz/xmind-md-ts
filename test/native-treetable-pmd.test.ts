@@ -119,7 +119,7 @@ describe('TT-05 bounded native PMD round trip', () => {
     const out = restoreNativeTreeTablePmd(source, edited);
     const result = exportNativeTreeTablePmd(out, 's', 'r');
     expect(result.nodes).toEqual(baseline.nodes);
-    expect(readNativeXMind(out).sheets[0]!.topics.find(t => t.id === 'b')!.title).toBe(title);
+    expect(readNativeXMind(out).sheets[0]!.topics.find((t) => t.id === 'b')!.title).toBe(title);
     expect(result.markdown).toContain('con saltos<br />dentro<br />de<br />la<br />celda');
     expect(restoreNativeTreeTablePmd(out, result.pmd)).toEqual(out);
   });
