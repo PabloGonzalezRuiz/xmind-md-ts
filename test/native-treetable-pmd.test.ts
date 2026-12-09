@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
 import {
   exportNativeTreeTablePmd,
+  editNativeTreeTablePmd,
   restoreNativeTreeTablePmd,
   readNativeXMind,
   parsePmdDraft,
@@ -110,6 +111,17 @@ describe('TT-05 bounded native PMD round trip', () => {
     expect(restoreNativeTreeTablePmd(out, exportNativeTreeTablePmd(out, 's', 'r').pmd)).toEqual(
       out,
     );
+  });
+  it('preserves explicit LF edits and topic identity', () => {
+    const baseline = exportNativeTreeTablePmd(source, 's', 'r');
+    const title = 'con saltos\ndentro \nde \nla \ncelda';
+    const edited = editNativeTreeTablePmd(baseline.pmd, [{ id: 'b', title }]);
+    const out = restoreNativeTreeTablePmd(source, edited);
+    const result = exportNativeTreeTablePmd(out, 's', 'r');
+    expect(result.nodes).toEqual(baseline.nodes);
+    expect(readNativeXMind(out).sheets[0]!.topics.find(t => t.id === 'b')!.title).toBe(title);
+    expect(result.markdown).toContain('con saltos<br />dentro<br />de<br />la<br />celda');
+    expect(restoreNativeTreeTablePmd(out, result.pmd)).toEqual(out);
   });
   it('rejects stale source metadata, topology edits, opaque property changes and rich-title edits', () => {
     const p = exportNativeTreeTablePmd(source, 's', 'r').pmd;
