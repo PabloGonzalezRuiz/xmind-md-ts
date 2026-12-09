@@ -124,8 +124,9 @@ export function editNativeTreeTablePmd(
     const props = structuredClone(t.properties);
     if (change?.original !== undefined)
       nativeExtension(props.extensions).original = change.original;
-    if (change?.title !== undefined && (!change.title.trim() || /[\r\n]/.test(change.title)))
+    if (change?.title !== undefined && (!change.title.trim() || /\r/.test(change.title)))
       throw Error('TT05_TITLE_AMBIGUOUS');
+    if (change?.title !== undefined) nativeExtension(props.extensions).editedTitle = change.title;
     const title = change?.title === undefined ? t.title : heading(change.title);
     lines.push(
       ':::pmd',
@@ -175,9 +176,13 @@ export function restoreNativeTreeTablePmd(
     if (typeof ext.original !== 'boolean') throw Error('TT05_ORIGIN');
     const comparable = structuredClone(t.properties);
     nativeExtension(comparable.extensions).original = before.original!;
+    delete nativeExtension(comparable.extensions).editedTitle;
     if (!equal(comparable, original.properties)) throw Error('TT05_UNSUPPORTED_EDIT');
     if (ext.original) originals.push(t.id);
-    if (t.title !== original.title) {
+    if (ext.editedTitle !== undefined) {
+      if (typeof ext.editedTitle !== 'string' || !ext.editedTitle.trim() || /\r/.test(ext.editedTitle) || heading(ext.editedTitle) !== t.title) throw Error('TT05_TITLE_AMBIGUOUS');
+      if (ext.editedTitle !== before.rawTitle) titles.set(t.id, ext.editedTitle);
+    } else if (t.title !== original.title) {
       // Avoid silently substituting escaped display notation or an empty title.
       if (t.title.includes('&#35;') || t.title === '〔sin título〕')
         throw Error('TT05_TITLE_AMBIGUOUS');
