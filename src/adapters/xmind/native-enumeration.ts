@@ -130,12 +130,11 @@ export function projectNativeEnumerationTreeTable(
         attrs.push('role=heading');
       // Escaping prevents a literal numeric prefix from becoming a nested list.
       const title = displayTitle
-        .trim()
-        .replace(/\s+/gu, ' ')
+        .split('\n').map(line => line.trim().replace(/\s+/gu, ' ')
         .replaceAll('&', '&amp;')
         .replace(/[\\[\]*_<>~`]/g, '\\$&')
         .replace(/^([+#-])(?=\s)/, '\\$1')
-        .replace(/^(\d+)([.)])(?=\s)/, '$1\\$2');
+        .replace(/^(\d+)([.)])(?=\s)/, '$1\\$2')).join('<br />');
       return `${'  '.repeat(level)}- ${title} [${attrs.join('; ')}]`;
     })
     .join('\n');
