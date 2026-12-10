@@ -45,7 +45,7 @@ describe('CLI', () => {
     expect(help.status).toBe(0);
     expect(help.stdout).toContain('xmind-md');
     expect(version.status).toBe(0);
-    expect(version.stdout.trim()).toBe('0.1.0');
+    expect(version.stdout.trim()).toBe('0.2.0');
   });
 
   it('emite diagnóstico de lectura fallida sin exponer ruta ni texto', () => {
