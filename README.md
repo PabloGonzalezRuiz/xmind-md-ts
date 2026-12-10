@@ -1,5 +1,9 @@
 # XMind MD TS
 
+## CORE-RELEASE-02B — bloqueo de seguridad
+
+CI del candidato f79c4cdd inicialmente en curso. Auditoría previa: cross-spawn 7.0.6 (dev, ESLint) crítico; versión corregida 7.1.1 según https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-w3gc-668g-rf8f. minimatch 10.2.6, ESLint 10.14.0 y typescript-eslint 8.72.2 son dev; uuid 3.4.0 transitivo de xmind 2.2.33 es producción. No aplicar override de uuid incompatible ni npm audit fix --force. Regenerar lockfile con npm update cross-spawn --package-lock-only --ignore-scripts y comprobar diff, npm ci, audit completo y producción. No se pudo obtener metadata npm en entorno actual (DNS EAI_AGAIN); no inventar integridad. Pendientes licencias, preflight, reconciliación phase-6 y release. Astro conserva da322a39. No fusionar hasta puertas satisfechas.
+
 ## CORE-RELEASE-01 — candidato 0.2.0
 
 Promoción controlada del núcleo utilizado por AstroXmind (da322a39), con documentación 9f8b4bb9 y recuperación de prueba de conservación de tema. PR #3 hacia main. Versión 0.2.0 aún no publicada; preflight genera tarball/checksum temporal, no release. API portable, Node y navegador más CLI. No migrar AstroXmind hasta verificar paquete publicado y equivalencia con pin anterior. Mantener ramas divergentes; phase-6 tiene 62 commits exclusivos, auditoría de diferencias pendiente. Seguridad/licencias y preflight obligatorios antes de publicar; no npmjs.
