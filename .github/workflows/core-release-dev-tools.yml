@@ -1,0 +1,80 @@
+name: CORE release residual dependency audit
+
+on:
+  push:
+    branches: [security/core-release-dev-tools]
+    paths: ['.github/workflows/core-release-dev-tools.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Resolve development tool updates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p residual-evidence
+          cp package-lock.json residual-evidence/before.json
+          npm install --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund eslint@10.16.0 typescript-eslint@8.75.0
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=JSON.parse(fs.readFileSync('residual-evidence/before.json'));
+          const b=JSON.parse(fs.readFileSync('package-lock.json'));
+          assert.deepEqual(a.packages[''].dependencies,b.packages[''].dependencies);
+          const changed=[...new Set([...Object.keys(a.packages),...Object.keys(b.packages)])].filter(k=>JSON.stringify(a.packages[k])!==JSON.stringify(b.packages[k]));
+          for(const k of changed.filter(Boolean)) {
+            assert(!a.packages[k] || a.packages[k].dev===true, 'Production change: '+k);
+            assert(!b.packages[k] || b.packages[k].dev===true, 'Production change: '+k);
+          }
+          fs.writeFileSync('residual-evidence/changes.json',JSON.stringify(changed,null,2));
+          NODE
+          git diff -- package.json package-lock.json > residual-evidence/dev-tools.patch
+          cp package.json package-lock.json residual-evidence/
+      - name: Verify clean installation
+        run: npm ci --no-audit --no-fund && npm run verify
+      - name: Inspect exact installed SDK UUID calls and audit
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p residual-evidence
+          npm audit --json > residual-evidence/audit-all.json || true
+          npm audit --omit=dev --json > residual-evidence/audit-production.json || true
+          node --input-type=module <<'NODE' > residual-evidence/sdk-uuid.txt
+          import fs from 'node:fs';
+          import path from 'node:path';
+          function walk(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
+              const p=path.join(dir,e.name);
+              if(e.isDirectory() && e.name!=='node_modules') walk(p);
+              else if(e.isFile() && /\.(js|cjs|mjs|ts)$/.test(p)) {
+                const lines=fs.readFileSync(p,'utf8').split(/\r?\n/);
+                lines.forEach((s,i)=>{if(/uuid/i.test(s)) console.log(p+':'+(i+1)+': '+s.slice(0,600));});
+              }
+            }
+          }
+          for(const p of ['node_modules/xmind','node_modules/xmind-model']) walk(p);
+          NODE
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: residual-evidence-${{ matrix.os }}
+          path: residual-evidence/
+          if-no-files-found: error
+          retention-days: 30
