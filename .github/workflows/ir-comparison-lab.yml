@@ -1,0 +1,136 @@
+name: TS-CORE-04A IR comparison lab
+
+on:
+  push:
+    branches: ['feature/aud-003-runtime-schema']
+    paths:
+      - '.github/workflows/ir-comparison-lab.yml'
+      - 'research/ir-comparison/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout laboratory
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Checkout Python baseline
+        uses: actions/checkout@v5
+        with:
+          repository: PabloGonzalezRuiz/xmind-md
+          ref: 29dd4712948b2db6d0a01bb767f017fcd6ea8cbd
+          path: baselines/python
+          persist-credentials: false
+
+      - name: Checkout TypeScript baseline
+        uses: actions/checkout@v5
+        with:
+          ref: c78563382133e22b050607fbbebb51de0f367d97
+          path: baselines/typescript
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install Python baseline
+        run: python -m pip install './baselines/python[dev]'
+
+      - name: Install TypeScript baseline
+        working-directory: baselines/typescript
+        run: npm ci --no-audit --no-fund
+
+      - name: Compare schema capabilities
+        run: python research/ir-comparison/compare.py
+
+      - name: Python regression
+        if: ${{ !cancelled() }}
+        working-directory: baselines/python
+        run: python -m pytest -q --junitxml=../../python-regression.xml
+
+      - name: TypeScript regression and package
+        if: ${{ !cancelled() }}
+        working-directory: baselines/typescript
+        run: npm run verify
+
+      - name: Runtime probes Python
+        run: python research/ir-comparison/runtime_python.py
+
+      - name: Runtime probes TypeScript
+        run: |
+          cp research/ir-comparison/runtime_ts.mjs runtime_ts.mjs
+          node runtime_ts.mjs
+
+      - name: Compare runtime and native output
+        run: python research/ir-comparison/runtime_compare.py
+
+      - name: Candidate inbound topology migration
+        run: node research/ir-comparison/convergence/test-topology.mjs
+
+      - name: Validate candidate topology schema
+        run: python research/ir-comparison/convergence/check_schema.py
+
+      - name: Candidate content migration
+        run: node research/ir-comparison/convergence/test-content.mjs
+
+      - name: Validate candidate content schema
+        run: python research/ir-comparison/convergence/check_content.py
+
+      - name: Candidate style convergence
+        run: node research/ir-comparison/convergence/test-styles.mjs
+
+      - name: Validate candidate style schema
+        run: python research/ir-comparison/convergence/check_styles.py
+
+      - name: Audit style property equivalence
+        run: node research/ir-comparison/convergence/test-equivalence.mjs
+
+      - name: Normalize relationships and groups
+        run: node research/ir-comparison/convergence/test-groups.mjs
+
+      - name: Validate normalized group schema
+        run: python research/ir-comparison/convergence/check_groups.py
+
+      - name: Audit canonical field coverage without snapshot
+        run: node research/ir-comparison/convergence/test-loss.mjs
+
+      - name: Build current convergence integration
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Exercise compiled convergence entrypoint
+        run: node research/ir-comparison/convergence/test-integrated.mjs
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ir-comparison-evidence
+          path: |
+            ir-comparison.json
+            python-regression.xml
+            python-runtime.json
+            typescript-runtime.json
+            runtime-comparison.json
+            convergence-topology-results.json
+            convergence-content-results.json
+            convergence-style-results.json
+            convergence-equivalence-results.json
+            convergence-groups-results.json
+            convergence-loss-results.json
+            '*.xmind'
+          if-no-files-found: warn

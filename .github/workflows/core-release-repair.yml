@@ -1,0 +1,59 @@
+name: CORE release dependency repair
+on:
+  push:
+    branches: [release/core-0.2.0-candidate]
+    paths: ['.github/workflows/core-release-repair.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Generate narrowly scoped lockfile
+        run: |
+          set -euo pipefail
+          mkdir -p repair-evidence
+          cp package-lock.json repair-evidence/before.json
+          npm update cross-spawn --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const before = JSON.parse(fs.readFileSync('repair-evidence/before.json'));
+          const after = JSON.parse(fs.readFileSync('package-lock.json'));
+          const changes = [...new Set([...Object.keys(before.packages), ...Object.keys(after.packages)])].filter(k => JSON.stringify(before.packages[k]) !== JSON.stringify(after.packages[k]));
+          console.log(JSON.stringify(changes));
+          assert(changes.every(k => k === 'node_modules/cross-spawn'), 'Unexpected dependency changes');
+          const dep = after.packages['node_modules/cross-spawn'];
+          assert(dep && /^7\./.test(dep.version));
+          const [,minor,patch] = dep.version.split('.').map(Number);
+          assert(minor > 1 || (minor === 1 && patch >= 1), 'Patched version required');
+          assert(dep.integrity?.startsWith('sha512-'));
+          fs.writeFileSync('repair-evidence/changes.json', JSON.stringify({changes, version:dep.version, sourceCommit:process.env.GITHUB_SHA},null,2));
+          NODE
+          git diff -- package-lock.json > repair-evidence/lock.patch
+          cp package-lock.json repair-evidence/package-lock.json
+          sha256sum repair-evidence/package-lock.json > repair-evidence/SHA256SUMS.txt
+      - name: Install and verify
+        run: npm ci --no-audit --no-fund && npm run verify
+      - name: Audit full and production dependency trees
+        if: always()
+        run: |
+          mkdir -p repair-evidence
+          npm audit --json > repair-evidence/audit-all.json || true
+          npm audit --omit=dev --json > repair-evidence/audit-production.json || true
+          npm ls --all --json > repair-evidence/dependencies.json || true
+      - name: Upload evidence for independent review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: core-release-repair-evidence
+          path: repair-evidence/
+          if-no-files-found: error
+          retention-days: 30

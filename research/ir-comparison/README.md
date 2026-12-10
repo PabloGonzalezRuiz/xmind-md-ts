@@ -1,0 +1,5 @@
+# IR comparison laboratory
+
+TS-CORE-04A initial executable slice. The workflow checks out immutable public baselines, runs 22 schema probes using the same Draft 2020-12 validator and runs the original regression suites. TypeScript verify includes formatting, lint, typecheck, tests, build and package. Python pytest produces JUnit evidence. No production model changes. Schema acceptance of permissive extra fields does not establish semantic support. Duplicate IDs and dangling references deliberately illustrate the distinction. C04/C05/C11/C14–C16 runtime differential fixtures remain pending; C18 requires Desktop. The Python and TS dependencies are installed as declared by each baseline; Python transitive versions are not locked. The first run must be checked before declaring success. The workflow starts on push to the active branch for lab changes.
+
+Runtime v3: 19 casos por motor, con pruebas adicionales de anotaciones, referencias de recursos, relaciones/grupos y extensiones. Diferenciar rechazo por excepción de diagnóstico valid=false. Exportación verifica árbol y compara IDs nativos, no constituye prueba de reimportación. Evidencia inicial: run 46841825122.

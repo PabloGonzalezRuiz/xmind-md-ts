@@ -1,0 +1,134 @@
+[
+  {
+    "id": "P01",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n## Child\n",
+    "accept": true,
+    "group": "grammar"
+  },
+  {
+    "id": "P02",
+    "source": "# Root\n",
+    "accept": false,
+    "group": "grammar"
+  },
+  {
+    "id": "P03",
+    "source": "---\npmd_version: \"9.0.0\"\n---\n# Root\n",
+    "accept": false,
+    "group": "grammar"
+  },
+  {
+    "id": "P04",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n#### Gap\n",
+    "accept": true,
+    "group": "tree"
+  },
+  {
+    "id": "P05",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n# Second\n",
+    "accept": false,
+    "group": "tree"
+  },
+  {
+    "id": "P06",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nid: child\nparent: parent\n:::\n## Child\n:::pmd\nid: parent\n:::\n## Parent\n\n",
+    "accept": true,
+    "group": "tree"
+  },
+  {
+    "id": "P07",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nid: child\nparent: absent\n:::\n## Child\n",
+    "accept": false,
+    "group": "tree"
+  },
+  {
+    "id": "P08",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nid: a\n:::\n## A\n:::pmd\nid: a\n:::\n## B\n\n",
+    "accept": false,
+    "group": "identity"
+  },
+  {
+    "id": "P09",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nid: a\n:::\n",
+    "accept": false,
+    "group": "grammar"
+  },
+  {
+    "id": "P10",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nid: a\nid: b\n:::\n## Child\n",
+    "accept": false,
+    "group": "yaml"
+  },
+  {
+    "id": "P11",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nlabels: &a [A]\nmarkers: *a\n:::\n## Child\n",
+    "accept": false,
+    "group": "yaml"
+  },
+  {
+    "id": "P12",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\ntask: {due_date: 2026-12-15}\n:::\n## Child\n",
+    "accept": false,
+    "group": "yaml"
+  },
+  {
+    "id": "P13",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nrole: legal.article\n:::\n## Child\n",
+    "accept": false,
+    "group": "style"
+  },
+  {
+    "id": "P14",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n:::pmd\nid: root\nstructure: {type: tree_table, rows: [{cells: [a, b]}]}\n:::\n# Root\n:::pmd\nid: a\n:::\n## A\n:::pmd\nid: b\n:::\n## B\n\n",
+    "accept": true,
+    "group": "structure"
+  },
+  {
+    "id": "P15",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n:::pmd\nid: root\nstructure: {type: tree_table, rows: [{cells: [a, a]}]}\n:::\n# Root\n:::pmd\nid: a\n:::\n## A\n:::pmd\nid: b\n:::\n## B\n\n",
+    "accept": false,
+    "group": "structure"
+  },
+  {
+    "id": "P16",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd-note\nNote **bold**.\n:::\n",
+    "accept": true,
+    "group": "content"
+  },
+  {
+    "id": "P17",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n\n~~~md\n## Literal\n:::pmd\n~~~\n",
+    "accept": true,
+    "group": "content"
+  },
+  {
+    "id": "P18",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n\n[Missing](topic:absent)\n",
+    "accept": false,
+    "group": "references"
+  },
+  {
+    "id": "P19",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nid: a\n:::\n## A\n:::pmd\nid: b\n:::\n## B\n:::pmd-relationship\nid: rel\nsource: a\ntarget: b\n:::\n",
+    "accept": true,
+    "group": "references"
+  },
+  {
+    "id": "P20",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nlabels: [Important]\nmarkers: [{id: m1, group: priority, value: 1}]\ntask: {progress: 25}\n:::\n## Child\n",
+    "accept": true,
+    "group": "annotations"
+  },
+  {
+    "id": "P21",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n\n![Image](assets/a.png)\n\n![Other](assets/a.png)\n",
+    "accept": true,
+    "group": "resources"
+  },
+  {
+    "id": "P22",
+    "source": "---\npmd_version: \"1.0.0\"\n---\n# Root\n:::pmd\nstyle_overrides: {topic: {fill: {color: inherited}}}\n:::\n## Child\n",
+    "accept": false,
+    "group": "style"
+  }
+]

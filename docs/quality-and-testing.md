@@ -1,47 +1,70 @@
 # Calidad, pruebas y diagnóstico
 
-## 1. Puertas de calidad
+## 1. Puerta de calidad
 
-Cada cambio debe superar, según el alcance: Prettier, ESLint, typecheck, pruebas unitarias, integración, build, validación JSON Schema y validación semántica. Los comandos se establecerán en package.json durante la fase 3.
+El comando local completo es:
 
-## 2. Contrato IR v1
+    npm ci
+    npm run verify
 
-La fuente normativa se materializa en `spec/ir-v1.schema.json` y `spec/ir-v1.types.ts`; ambos deben comprobar su equivalencia automáticamente. Los fixtures de `spec/fixtures/` y los casos de `spec/conformance/` son independientes de la implementación. Nunca se mantienen dos contratos manuales divergentes sin pruebas.
+npm run verify ejecuta:
+1. npm run format:check
+2. npm run lint
+3. npm run check:generated-types
+4. npm run typecheck
+5. npm test
+6. npm run build
+7. npm run verify:examples (valida ejemplos y exporta JSON, XMind y SVG con la CLI compilada).
+8. npm run verify:package (empaqueta, instala en un directorio limpio y prueba la CLI instalada).
 
-La matriz de casos está en `spec/conformance/README.md`. Pruebas de conformidad obligatorias:
-- Fixture mínimo válido.
-- Rechazo de versión IR desconocida.
-- Rechazo de propiedades desconocidas en objetos del núcleo.
-- Aceptación y conservación de extensiones namespaced.
-- Detección semántica de IDs duplicados.
-- Detección de referencias a topics/assets inexistentes.
-- Rechazo de relaciones autorreferentes.
-- Detección de ciclos en conjuntos de estilos.
-- Verificación de orden y determinismo de serialización.
-- Validación de alineaciones de tabla y número de columnas.
+El workflow .github/workflows/ci.yml ejecuta las mismas comprobaciones en Ubuntu y Windows y añade un smoke test de la CLI compilada. La prueba aislada del SDK XMind tiene workflow independiente.
 
-JSON Schema no sustituye al validador semántico: las referencias cruzadas y la unicidad global requieren recorrido del documento.
+## 2. Estado de verificación más reciente
+
+Último HEAD verificado en CI: `3163ad7190494f21a9289468ea22438ce4544700`. CI [43013195119](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/43013195119): Ubuntu y Windows success; 11 archivos y 124/124 pruebas por sistema. El código de aplicación no cambió respecto al SHA de AUD-013; se verificaron además documentación, scripts, ejemplos y paquete instalable.
+
+- CI general [43003867274](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/43003867274): Ubuntu y Windows, 124/124 pruebas en cada sistema; formato, lint, tipos generados, typecheck, build y smoke test CLI correctos.
+- Probe SDK [43003867447](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/43003867447): Ubuntu y Windows correctos.
+- AUD-009 Desktop: workflow [43009405102](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/43009405102) correcto; el usuario confirmó apertura, guardado y reapertura en XMind Desktop.
+- CI de empaquetado AUD-010 [43012605756](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/43012605756): Ubuntu y Windows success; 11 archivos y 124/124 pruebas por sistema. Incluye formato, lint, tipos, typecheck, build, CLI, validación de ambos ejemplos, exportación JSON/XMind/SVG e instalación limpia del paquete.
+- Artefacto de distribución [43012600819](https://github.com/PabloGonzalezRuiz/xmind-md-ts/actions/runs/43012600819): generación y upload correctos del tarball 0.1.0 con SHA-256. La release pública sigue bloqueada por licencia no decidida, `private: true` y revisión de vulnerabilidades.
 
 ## 3. Pruebas por capas
 
-- Parser: gramática válida, inválida, ubicación y escapes.
-- IR: schema, tipos, serialización y versionado.
-- Validación: IDs, referencias, jerarquía y ciclos.
-- Estilos: cascada, herencia, overrides y procedencia.
-- Adaptadores: salida, capacidades, pérdidas y errores.
-- CLI: códigos de salida, rutas, opciones y Windows/Linux.
-- Visor: interacción, accesibilidad y mapas grandes.
+- Parser: CommonMark, GFM, front matter, directivas, bloques, posiciones de origen, modos compatible/strict y códigos de diagnóstico.
+- IR: fixture mínimo, JSON Schema, tipos generados, serialización y versionado.
+- Validación estructural: quince casos SC definidos (SC-001…SC-005 y SC-101…SC-110), URI, rutas de instancia y no mutación.
+- Validación semántica: SEM-001…SEM-018, IDs, referencias, relaciones, ciclos, tablas, límites y rutas de assets.
+- Estilos: precedencia, herencia, roles, estilos nombrados, overrides, validadores y procedencia.
+- CLI: argumentos, stdin/stdout, formatos, rutas, códigos de salida, generación XMind/SVG y smoke test compilado.
+- XMind: validación del workbook, ZIP y JSON interno; el probe aislado prueba SDK en Ubuntu/Windows.
+- SVG: estructura, determinismo, jerarquía, relaciones, límites, resúmenes, estilos, enlaces, metadata y assets omitidos.
 
-## 4. Corpus de referencia
+## 4. Contrato IR y generación de tipos
 
-Mantener fixtures pequeños, independientes y legibles: mapa mínimo, jerarquía profunda, contenido estructurado, estilos, notas, relaciones, boundaries, summaries, assets, mapa combinado e inputs inválidos.
+La fuente de verdad estructural es spec/ir-v1.schema.json (Draft 2020-12). spec/ir-v1.types.ts es generado por scripts/generate-ir-types.js; no editarlo a mano. El generador falla ante keywords estructurales no admitidas y el check de sincronización evita drift en CI.
 
-Comparar semántica y propiedades, no bytes completos del ZIP XMind, ya que metadatos y empaquetado pueden variar.
+TypeScript no representa restricciones como formatos URI, patrones, longitudes, rangos, arrays únicos ni todas las reglas de objetos cerrados. Ajv las aplica en runtime. El validador semántico comprueba invariantes globales que JSON Schema no cubre.
 
-## 5. Conformidad entre implementaciones
+## 5. Matriz de conformidad
 
-Si se compara con el proyecto Python, ambos motores consumen los mismos fixtures y producen IR equivalentes conforme al contrato. Ninguna implementación se toma automáticamente como verdad de la otra.
+- SC: quince casos estructurales descritos en spec/conformance/README.md.
+- SEM: dieciocho casos semánticos.
+- PAR: fixtures positivos, negativos y de diagnóstico en test/fixtures/markdown/.
+- Adaptadores: pruebas por formato y pruebas de CLI.
 
-## 6. Diagnóstico y afirmaciones
+No inventar IDs de conformidad que no estén definidos en la matriz.
 
-Los diagnósticos tienen código estable, severidad, mensaje, archivo/ubicación y contexto. Distinguir typecheck, lint, tests ejecutados, build, validación estructural, apertura en XMind Desktop y fidelidad visual. No afirmar un nivel a partir de otro.
+## 6. Límites de evidencia y defectos conocidos
+
+- CI verde demuestra que el código compila y que las pruebas automatizadas pasan en esos runners; no demuestra fidelidad visual ni apertura/guardado en XMind Desktop.
+- El SDK XMind 2.2.33 es antiguo, fijado y encapsulado; revisar su cadena de dependencias.
+- El exportador XMind no representa todavía relaciones, boundaries, StyleSets/overrides ni assets binarios; varias estructuras se aplanan a notas. Ver matriz en docs/adapters.md.
+- SVG no dibuja assets ni sombras; el contenido se conserva en metadata y descripciones accesibles; padding puede aproximarse.
+- AUD-013 está corregida: nombre de salida predeterminado y saltos de línea de errores cubiertos por regresiones en CI 43003867274.
+
+## 7. Diagnósticos y afirmaciones
+
+Los diagnósticos deben conservar código estable, severidad, mensaje, ruta y posición cuando exista. Diferenciar claramente typecheck, lint, pruebas ejecutadas, build, validación JSON Schema, validación semántica, inspección ZIP/JSON, apertura/guardado en XMind Desktop y fidelidad visual.
+
+No afirmar un nivel de verificación basándose en otro.

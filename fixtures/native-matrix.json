@@ -1,0 +1,35 @@
+[
+  {
+    "id": "matrix-sheet",
+    "title": "Laboratorio Matrix sintético",
+    "theme": { "colorThemeId": "demo-color", "skeletonThemeId": "demo-skeleton", "future": { "value": "literal" } },
+    "rootTopic": {
+      "id": "map-root", "title": "Mapa contenedor", "structureClass": "org.xmind.ui.map.clockwise",
+      "children": {
+        "attached": [
+          {
+            "id": "matrix-root", "title": "Matrix", "structureClass": "org.xmind.ui.spreadsheet",
+            "extensions": [{ "provider": "org.xmind.ui.spreadsheet", "content": [{ "name": "columns", "content": [
+              { "name": "column", "content": "Estado", "future": "preserve" },
+              { "name": "column", "content": "Activo" },
+              { "name": "leading-column", "content": "Referencia" }
+            ] }] }, { "provider": "synthetic.opaque", "content": { "flag": false } }],
+            "style": { "id": "matrix-style", "properties": { "fo:color": "#123456", "fill-pattern": "solid" } },
+            "notes": { "plain": { "content": "Nota del modelo" } },
+            "children": { "attached": [
+              { "id": "row-1", "title": "R01", "markers": [{ "markerId": "priority-one" }], "children": { "attached": [
+                { "id": "cell-active-1", "title": "true", "labels": ["Activo"], "style": { "id": "cell-style", "properties": { "fo:font-weight": "700" } }, "image": { "src": "xap:resources/demo.bin" } },
+                { "id": "cell-state-1", "title": "Pendiente", "labels": ["Estado"], "future": { "raw": null } }
+              ] } },
+              { "id": "row-2", "title": "R02", "children": { "attached": [
+                { "id": "cell-state-2", "title": "Hecho", "labels": ["Estado"] },
+                { "id": "cell-active-2", "title": "false", "labels": ["Activo"] }
+              ] } }
+            ] }
+          },
+          { "id": "ordinary", "title": "Rama ordinaria", "children": { "attached": [{ "id": "ordinary-label", "title": "Un tema", "labels": ["Activo"] }] } }
+        ]
+      }
+    }
+  }
+]
