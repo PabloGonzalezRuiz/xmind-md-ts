@@ -1,9 +1,9 @@
 # Política de versionado y compatibilidad
 
 **Estado:** política aprobada para el contrato actual  
-**Paquete:** `xmind-md-ts 0.1.0`  
+**Paquete:** `xmind-md-ts 0.2.0` (candidato)  
 **IR admitido:** `1.0.0`  
-**Ámbito:** rama `feature/aud-003-runtime-schema`
+**Ámbito:** PR #3, promoción controlada a `main`
 
 ## 1. Dos ciclos de versión independientes
 
