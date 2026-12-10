@@ -2,20 +2,6 @@ name: AUD-010 · GitHub Release preflight (no publish)
 on:
   push:
     branches: [feature/aud-003-runtime-schema, release/core-0.2.0-candidate, main]
-    paths:
-      - '.github/workflows/aud-010-release-preflight.yml'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'src/**'
-      - 'spec/**'
-      - 'bin/**'
-      - 'scripts/**'
-      - 'examples/**'
-      - 'docs/**'
-      - 'README.md'
-      - 'LICENSE'
-      - 'tsconfig*.json'
-      - 'CHANGELOG.md'
   workflow_dispatch:
     inputs:
       release_tag:
