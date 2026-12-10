@@ -1,5 +1,9 @@
 # XMind MD TS
 
+## CORE-RELEASE-01 — candidato 0.2.0
+
+Promoción controlada del núcleo utilizado por AstroXmind (da322a39), con documentación 9f8b4bb9 y recuperación de prueba de conservación de tema. PR #3 hacia main. Versión 0.2.0 aún no publicada; preflight genera tarball/checksum temporal, no release. API portable, Node y navegador más CLI. No migrar AstroXmind hasta verificar paquete publicado y equivalencia con pin anterior. Mantener ramas divergentes; phase-6 tiene 62 commits exclusivos, auditoría de diferencias pendiente. Seguridad/licencias y preflight obligatorios antes de publicar; no npmjs.
+
 ## Dirección vigente · TS-CORE · 02-12-2026
 
 [Hoja de ruta estratégica](docs/ts-core-roadmap.md) y [laboratorio nativo XMind](docs/research/xmind/README.md). Orden del usuario: conocimiento → CI → reutilización AstroXmind → parser PMD Python → núcleo/CLI → códec nativo → conformidad → integración no destructiva. TS-CORE-01 a 05 completadas; siguiente TS-CORE-06. TypeScript motor preferente, Python referencia, AstroXmind consumidor. Mantener restricciones de seguridad y publicación NO-GO; no fusionar ramas ni modificar catálogo privado. Este orden prevalece sobre prioridades históricas incompatibles; la arquitectura objetivo no es capacidad actual.
@@ -11,7 +15,7 @@
 
 ## Estado del proyecto
 
-- Versión del paquete en preparación: `0.1.0`.
+- Versión del paquete en preparación: `0.2.0`.
 - Contrato IR: `1.0.0`.
 - Rama de trabajo: `feature/aud-003-runtime-schema`.
 - La validación automatizada incluye formato, lint, generación de tipos, typecheck, pruebas, compilación, ejemplos e instalación limpia del tarball.
