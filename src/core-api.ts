@@ -2,7 +2,7 @@
  * API portable. No ejecuta operaciones de E/S ni importa los adaptadores Node.
  */
 export const applicationName = 'xmind-md-ts';
-export const applicationVersion = '0.1.0';
+export const applicationVersion = '0.2.0';
 
 export {
   MarkdownParseError,
