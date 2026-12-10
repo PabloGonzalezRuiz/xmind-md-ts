@@ -1,3 +1,7 @@
+## CORE-RELEASE-02L · 2026-12-10
+
+Prioridad: consolidar main y distribución GitHub Release 0.2.0 antes de PMD-AI. Pin operativo AstroXmind da322a39 permanece. PR #3 candidato 86b96f87: dependencias dev actualizadas en 101adf86, cross-spawn 7.1.2; workflow 48634824949 Ubuntu/Windows correcto. Phase-6: conservar validadores actuales (schema-validator, complete-validator), generación de tipos desde esquema y recuperar tres casos negativos en 86b96f87; rama histórica conservada, no fusionar indiscriminadamente. Reconciliación documental: especificación IR 1.0 y contrato PMD implementado actuales prevalecen; comparación completa de decisiones históricas aún pendiente. CI 48636355660 y 48636370121 en curso al registrar. No publicar hasta revisión de alcance UUID, obligaciones de terceros, CI final y artefacto exacto. Distribución npmjs no autorizada. El conector disponible no expone creación de GitHub Releases; preparar workflow de publicación controlada tras puertas satisfechas. No cambiar pin Astro ni aprobaciones.
+
 # Auditoría del proyecto y registro de continuidad
 
 ## OBS-01 · 06-12-2026
