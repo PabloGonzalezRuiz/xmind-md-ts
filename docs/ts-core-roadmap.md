@@ -1,3 +1,7 @@
+## Prioridad vigente — PMD-AI · 2026-12-10
+
+Decisión expresa de Pablo: objetivo principal especificación normativa, completa y verificable de PMD para generación IA, derivada del código, parser, exportador y pruebas reales. Consolidación interna suficiente con CI, seguridad esencial, versión y rollback; distribución pública, GitHub Release y trabajos accesorios de publicación aplazados. Candidato TS cb2e13ee: CI 48640035742, licencias 48640034725 y preflight 48640034605 SUCCESS. Riesgo UUID residual documentado, no declarar ausencia universal ni autorización pública. Mantener pin Astro da322a39 hasta equivalencia; preservar ramas históricas y aprobaciones. PMD-AI-01/02 continúa inmediatamente con matriz normativa por perfiles, fuentes exactas, restricciones, ejemplos y pruebas; después contrato IA único y ensayo ciego. Esta decisión prevalece sobre prioridades de release anteriores.
+
 # TS-CORE · Hoja de ruta estratégica
 
 **OBS-01 — 06-12-2026:** prioridad transversal de AstroXmind; CLI con informe estructurado opcional por fases y pruebas de privacidad. Completar códigos internos del núcleo, pruebas de errores y correlación en futuras entregas; no cambiar el pin del consumidor sin verificar regresiones y CI.
