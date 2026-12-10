@@ -98,3 +98,31 @@ Variantes negativas (aplicar una a la vez): progress: 101, progress: 1.5, due_da
 | C02 | compacto | fidelidad legislativa independiente de render | Astro semantic-batch-review.mjs | inspectProposal; perfil de generación estricto pendiente | contrato Astro |
 
 Fuentes adicionales exactas: annotations.ts blob 36913ca58f7040419d508ede2366265d998aa443; catalog.ts 00da41d72562cf70db102d1c3308a1a78e629003; content.ts e4c00f66e4950cbdf4d062d26512190c52575c58; style-resolution.ts 1bbc8f844922931a4fcb51461a495834c4d9c0a2; test/pmd-convergent.test.ts 3b63bff69afc02a3600f610cce6ff60cacfad03d; test/native-treetable-pmd.test.ts e5f5c87c3c9d54caee11f25a8939d5dc30cbbfce. Pendiente completar inventario document.ts, catálogo completo y fixtures específicos, sin alterar el comportamiento. No usar la referencia histórica del artículo 159.
+
+## Normalización y catálogo de referencia (02E)
+
+`document.ts` (0e6e6a4e30be11297b82c66e33db6370c0c368db): un documento y una hoja; título de metadata si es cadena, si no título raíz; ID de documento explícito o hash de ruta normalizada e ID raíz; ID de hoja derivado del documento. Los hijos conservan orden de aparición dentro de su padre efectivo. layout y extensions deben ser mappings; no implican interpretación visual. structure.tree_table se normaliza a treeTable con filas de IDs. Recursos imagen de contenido y notas se deduplican por tema; attachments y audio permanecen vacíos. Relaciones conservan extremos, title y style globales son texto o null, extensions mapping. Boundary/summary conserva orden declarado; nativeRangeStatus contiguous si todos son hermanos no raíz y sus índices ordenados forman intervalo sin huecos, requiresReview en otro caso. No equivale a exportación nativa.
+
+Catálogo fijado: spec/legacy/python-style-catalog.json, blob b0ea090dc6b827661d9399a739052c19606af542, identidad xmind-md.study 1.0.0. 17 roles, 13 estilos, 18 reglas. IDs de roles y estilos recomendados (no intercambiables con role compacto):
+
+| Rol | Estilo recomendado |
+|---|---|
+| legal.document_title | visual.legal.document-title |
+| legal.book | visual.legal.hierarchy |
+| legal.part | visual.legal.hierarchy |
+| legal.title | visual.legal.hierarchy |
+| legal.chapter | visual.legal.hierarchy |
+| legal.section | visual.legal.hierarchy |
+| legal.article | visual.legal.article |
+| legal.paragraph | visual.legal.body |
+| legal.definition | visual.legal.definition |
+| legal.exception | visual.legal.exception |
+| legal.obligation | visual.legal.obligation |
+| legal.prohibition | visual.legal.prohibition |
+| legal.deadline | visual.legal.deadline |
+| legal.reference | visual.legal.reference |
+| table.header_cell | visual.table.header-cell |
+| table.body_cell | visual.table.body-cell |
+| study.note | visual.study.note |
+
+Reglas efectivas: semantic.article (100); semantic.exception (100); semantic.table-header (100); semantic.table-body (100); structural.tree-table-cell (10); semantic.legal-document-title (100); semantic.legal-book (100); semantic.legal-part (100); semantic.legal-title (100); semantic.legal-chapter (100); semantic.legal-section (100); semantic.legal-paragraph (100); semantic.legal-definition (100); semantic.legal-obligation (100); semantic.legal-prohibition (100); semantic.legal-deadline (100); semantic.legal-reference (100); semantic.study-note (100). Defaults y valores visuales se consultan en el JSON fijado; no duplicar el catálogo como otra fuente normativa. El texto descriptivo histórico del catálogo no sustituye al resolutor PMD actual.
