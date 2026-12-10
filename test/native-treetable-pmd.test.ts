@@ -13,6 +13,12 @@ const source = zipSync({
     JSON.stringify([
       {
         id: 's',
+        theme: {
+          colorThemeId: 'color-fixture',
+          skeletonThemeId: 'skeleton-fixture',
+          centralTopic: { id: 'style-central', properties: { 'svg:fill': '#000229' } },
+          mainTopic: { id: 'style-main', properties: { 'fo:font-size': '20pt' } },
+        },
         rootTopic: {
           id: 'r',
           title: 'Artículo #',
@@ -99,6 +105,7 @@ describe('TT-05 bounded native PMD round trip', () => {
     );
     expect(after.sheets[0]!.topics[1]!.title).toBe('1. Texto modificado');
     expect(after.sheets[0]!.topics[1]!.raw.style).toEqual(before.sheets[0]!.topics[1]!.raw.style);
+    expect(after.sheets[0]!.raw.theme).toEqual(before.sheets[0]!.raw.theme);
     for (let i = 2; i < before.sheets[0]!.topics.length; i++)
       expect(after.sheets[0]!.topics[i]!.raw).toEqual(before.sheets[0]!.topics[i]!.raw);
     expect(after.sheets[1]!.raw).toEqual(before.sheets[1]!.raw);
