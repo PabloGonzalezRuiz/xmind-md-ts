@@ -1,7 +1,7 @@
 name: AUD-010 · GitHub Release preflight (no publish)
 on:
   push:
-    branches: [feature/aud-003-runtime-schema]
+    branches: [feature/aud-003-runtime-schema, release/core-0.2.0-candidate, main]
     paths:
       - '.github/workflows/aud-010-release-preflight.yml'
       - 'package.json'
@@ -62,7 +62,10 @@ jobs:
             test "$TAG_SHA" = "$SHA"
             echo "mode=tag-validated" >> "$GITHUB_OUTPUT"
           else
-            test "$WORKFLOW_REF" = "refs/heads/feature/aud-003-runtime-schema"
+            case "$WORKFLOW_REF" in
+              refs/heads/feature/aud-003-runtime-schema|refs/heads/release/core-0.2.0-candidate|refs/heads/main) ;;
+              *) exit 1 ;;
+            esac
             echo "mode=dry-run" >> "$GITHUB_OUTPUT"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
