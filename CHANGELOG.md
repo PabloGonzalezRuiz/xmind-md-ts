@@ -2,6 +2,12 @@
 
 Los cambios relevantes para usuarios se registran aquí. Las versiones publicadas se identificarán mediante tags y releases; no se considera publicada ninguna versión mientras no exista una release oficial.
 
+## 0.2.0 — candidato (no publicado)
+
+- Consolida el núcleo utilizado por AstroXmind: parser PMD, API portable Node/navegador, transporte nativo TT05 ligado a archivo, conservación de identidades, temas y saltos LF.
+- Mantiene IR 1.0 y el alcance limitado de restauración TT05; no certifica conversión nativa arbitraria.
+- Distribución prevista exclusivamente mediante GitHub Releases; CI y preflight obligatorios.
+
 ## 0.1.0 — candidato de distribución (no publicado)
 
 ### Añadido
