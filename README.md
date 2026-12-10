@@ -52,6 +52,8 @@ xmind-md export .\\examples\\quick-start.md --format svg --output .\\salida\\qui
 
 ## Documentación
 
+- [Contrato PMD implementado y transporte TT05](docs/pmd-implemented-contract.md)
+
 - [Guía de usuario e instalación](docs/user-guide.md)
 - [Gramática Markdown](docs/grammar.md)
 - [Sistema de estilos](docs/style-system.md)
