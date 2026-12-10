@@ -1,0 +1,141 @@
+name: CORE official GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact reviewed main commit
+        required: true
+        type: string
+      release_tag:
+        description: Version tag matching package.json
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-official-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Require authorized main and exact green evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$RELEASE_TAG" = "v$(node -p "require('./package.json').version")"
+          test "$(node -p "require('./package.json').private")" = true
+          test -f docs/core-release-authorization.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=JSON.parse(fs.readFileSync('docs/core-release-authorization.json'));
+          assert.equal(a.status,'GO');
+          assert.equal(a.tag,process.env.RELEASE_TAG);
+          assert.equal(a.uuidReview,'accepted');
+          assert.equal(a.licenseReview,'accepted');
+          assert.equal(a.historicalReview,'accepted');
+          assert(Date.parse(a.expiresAt)>Date.now());
+          NODE
+          for workflow in ci.yml aud-010-release-preflight.yml aud-010-license-audit.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$EXPECTED_SHA&event=push&status=success" --jq '.total_count' | grep -Eq '^[1-9][0-9]*$'
+          done
+          if git ls-remote --exit-code origin "refs/tags/$RELEASE_TAG"; then
+            echo "Tag already exists; refusing overwrite"
+            exit 1
+          fi
+      - name: Rebuild and verify
+        run: npm ci --no-audit --no-fund && npm run verify
+      - name: Check security and build release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p official-release
+          npm audit --json > official-release/audit-all.json || true
+          npm audit --omit=dev --json > official-release/audit-production.json || true
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          for(const name of ['audit-all','audit-production']){
+            const a=JSON.parse(fs.readFileSync('official-release/'+name+'.json'));
+            assert(a.metadata?.vulnerabilities);
+            assert.equal(a.metadata.vulnerabilities.critical,0);
+            assert.equal(a.metadata.vulnerabilities.high,0);
+            for(const [key,v] of Object.entries(a.vulnerabilities)){
+              assert(['uuid','xmind'].includes(key),'Unreviewed finding: '+key);
+              assert.equal(v.severity,'moderate');
+              for(const cause of v.via){
+                if(typeof cause==='object') assert.equal(cause.url,'https://github.com/advisories/GHSA-w5hq-g745-h8pq');
+                else assert(['uuid','xmind'].includes(cause));
+              }
+            }
+          }
+          NODE
+          npm pack --json --pack-destination official-release > /tmp/pack.json
+          FILE="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/pack.json'))[0].filename")"
+          test -s "official-release/$FILE"
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          npm install --prefix "$TMP" --no-audit --no-fund "$PWD/official-release/$FILE"
+          test "$(node "$TMP/node_modules/xmind-md-ts/bin/xmind-md.js" --version)" = "${RELEASE_TAG#v}"
+          node "$TMP/node_modules/xmind-md-ts/bin/xmind-md.js" validate "$PWD/examples/quick-start.md"
+          cp CHANGELOG.md official-release/RELEASE-NOTES.md
+          cp docs/core-release-authorization.json official-release/
+          cp dist/BUILD-MANIFEST.json official-release/BUILD-MANIFEST.json
+          (cd official-release && sha256sum "$FILE" > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: official-release
+          path: official-release/
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: official-release
+          path: official-release
+      - name: Verify artifact and publish immutable version
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd official-release
+          sha256sum -c SHA256SUMS.txt
+          test "$(node -p "require('./BUILD-MANIFEST.json').sourceCommit")" = "$EXPECTED_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$EXPECTED_SHA"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --silent 2>/dev/null; then
+            echo "Existing tag; refusing overwrite"
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" ./*.tgz SHA256SUMS.txt BUILD-MANIFEST.json RELEASE-NOTES.md audit-all.json audit-production.json core-release-authorization.json --repo "$GITHUB_REPOSITORY" --target "$EXPECTED_SHA" --title "xmind-md-ts $RELEASE_TAG" --notes-file RELEASE-NOTES.md --draft
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')" = "$EXPECTED_SHA"
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
