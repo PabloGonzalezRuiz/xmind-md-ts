@@ -204,6 +204,18 @@ describe('IR JSON Schema Draft 2020-12 conformance', () => {
     expect(validateIrSchema(ir).valid).toBe(false);
   });
 
+  it.each(['children', 'content'])('SC-104 rejects a topic without %s', (field) => {
+    const ir = validIr() as unknown as Record<string, unknown>;
+    delete rootTopic(ir)[field];
+    expect(validateIrSchema(ir).valid).toBe(false);
+  });
+
+  it('SC-107 rejects an unknown property on the sheet', () => {
+    const ir = validIr() as unknown as Record<string, unknown>;
+    record(ir.sheet).unexpected = true;
+    expect(validateIrSchema(ir).valid).toBe(false);
+  });
+
   it('reports stable diagnostic codes and instance paths', () => {
     const ir = validIr() as unknown as Record<string, unknown>;
     delete record(ir.sheet).rootTopic;
