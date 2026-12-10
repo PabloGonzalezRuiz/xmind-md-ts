@@ -3,10 +3,6 @@ name: AUD-010 · Dependency license audit
 on:
   push:
     branches: [feature/aud-003-runtime-schema, release/core-0.2.0-candidate, main]
-    paths:
-      - '.github/workflows/aud-010-license-audit.yml'
-      - 'package.json'
-      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
