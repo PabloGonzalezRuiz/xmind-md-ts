@@ -1,5 +1,7 @@
 # Gramática Markdown enriquecida
 
+> **Alcance:** gramática histórica Markdown enriquecido → IR v1, no sintaxis compacta TreeTable ni PMD documental. Para el código efectivamente consumido por AstroXmind véase [PMD — contrato de implementación](pmd-implemented-contract.md). No usar este documento como reglamento IA universal.
+
 ## 1. Estado
 
 Esta gramática implementa la superficie de autoría que alimenta el IR v1.0.0. El IR es normativo para la estructura resultante. El parser usa CommonMark + GFM y las extensiones YAML front matter y directivas de contenedor.
