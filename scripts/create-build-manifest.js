@@ -28,7 +28,7 @@ const manifest = {
   schemaVersion: 1,
   package: packageJson.name,
   version: packageJson.version,
-  distribution: 'cli-only',
+  distribution: 'cli-and-portable-api',
   irContract: '1.0.0',
   entrypoint: packageJson.bin?.['xmind-md'] ?? null,
   sourceCommit,
