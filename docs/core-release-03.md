@@ -17,3 +17,9 @@ Keep current schema-validator, complete-validator, semantic-validator and genera
 ## Release gate
 
 Require exact final main SHA, CI Ubuntu/Windows green, preflight and license evidence, package SHA256, manifest and clean install, documented review of residual risks, and a release authorization record. Never publish to npm registry. No consumer migration until independent installed-package equivalence.
+
+## Verified evidence at 66ebf151
+
+CI 48637706894, license audit 48637707007 and preflight 48637706792 all completed success. License ZIPs independently opened and SHA-256 checked: Ubuntu 16451326657 / 6681ef31ae1ef0ce5484018c0f56a0ef06782bf1b99d70fcecd430ba5a2a4eb2; Windows 16452202390 / 3292ae1e6a5f8835b0930c65a6196b785a89e3795691a03bdba4052ed5012ea3. Both inventories have 123 production and 251 total dependencies; production 117 MIT, 2 ISC, 1 BSD-2, 1 BSD-3, 1 MIT AND Zlib (pako 1.0.11), 1 MIT OR GPL-3.0-or-later (jszip 3.10.1). Select MIT for JSZip; preserve original notices for both pako licenses. MPL lightningcss is dev only. Inventory is not evidence that bundled notices have been included.
+
+UUID artifact 16450908537 independently opened, ZIP SHA256 e6ef63c6da009949788886e462942e39a8ce78222332de435cd6de2a9bc0d443 verified. sdk-uuid.txt identifies require('uuid/v4') in dist/core/base.js and dist/core/theme.js; xmind-model uses own UUID generator. Both minified bundles are truncated to 600 characters in the report. No final non-exposure determination: inspect entrypoint and exact loaded modules, including dynamic imports and relevant bundle code. Do not issue GO yet. Keep historical branch until remaining documentation comparison is recorded.
