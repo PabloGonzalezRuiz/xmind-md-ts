@@ -1,3 +1,7 @@
+## CORE-RELEASE-02F — estado de integración
+
+Reparación selectiva incorporada en e656ca2b (cross-spawn 7.1.2, blob 4977fcfc). Ejecución 48632675853, artefacto 16450451147. Pendiente comprobar independientemente contenido y checksums del artefacto, CI 48633190674, licencias 48633190743 y preflight 48633190832, vulnerabilidades restantes y reconciliación phase-6. No fusionar ni publicar hasta cerrar puertas. AstroXmind conserva pin da322a39.
+
 # XMind MD TS
 
 ## CORE-RELEASE-02B — bloqueo de seguridad
