@@ -26,9 +26,7 @@ function fixture(title: string, branch: boolean, pattern?: string) {
                   ...(branch ? { children: { attached: [{ id: 'b', title: 'Literal' }] } } : {}),
                   ...(pattern
                     ? {
-                        extensions: [
-                          { provider: 'org.xmind.ui.numbering', content: { pattern } },
-                        ],
+                        extensions: [{ provider: 'org.xmind.ui.numbering', content: { pattern } }],
                       }
                     : {}),
                 },
@@ -59,7 +57,9 @@ describe('PMD-AI-NUM-LITERAL-02', () => {
       expect(result.markdown).toContain('[numberingOrigin=original; numbering=none]');
       expect(
         readNativeXMind(marked).sheets[0]?.topics.map((t) => [t.id, t.parentIndex, t.title]),
-      ).toEqual(readNativeXMind(source).sheets[0]?.topics.map((t) => [t.id, t.parentIndex, t.title]));
+      ).toEqual(
+        readNativeXMind(source).sheets[0]?.topics.map((t) => [t.id, t.parentIndex, t.title]),
+      );
       const pmd = exportNativeTreeTablePmd(marked, 's', 'r');
       expect(restoreNativeTreeTablePmd(marked, pmd.pmd)).toEqual(marked);
     },
