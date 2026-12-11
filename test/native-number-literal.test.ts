@@ -57,9 +57,9 @@ describe('PMD-AI-NUM-LITERAL-02', () => {
       expect(result.topics[1]).toMatchObject({ title, original: true });
       expect(result.topics[1]?.numbering).toBeUndefined();
       expect(result.markdown).toContain('[numberingOrigin=original; numbering=none]');
-      expect(readNativeXMind(marked).sheets[0]?.topics.map((t) => [t.id, t.parentIndex, t.title])).toEqual(
-        readNativeXMind(source).sheets[0]?.topics.map((t) => [t.id, t.parentIndex, t.title]),
-      );
+      expect(
+        readNativeXMind(marked).sheets[0]?.topics.map((t) => [t.id, t.parentIndex, t.title]),
+      ).toEqual(readNativeXMind(source).sheets[0]?.topics.map((t) => [t.id, t.parentIndex, t.title]));
       const pmd = exportNativeTreeTablePmd(marked, 's', 'r');
       expect(restoreNativeTreeTablePmd(marked, pmd.pmd)).toEqual(marked);
     },
@@ -88,7 +88,9 @@ describe('PMD-AI-NUM-LITERAL-02', () => {
   it('escapes a bare Arabic list delimiter and leaves ordinary unmarked labels unmarked', () => {
     const source = fixture('1.', true);
     expect(project(source).markdown).toContain('1\\. [numbering=none]');
-    expect(project(mark(source)).markdown).toContain('1\\. [numberingOrigin=original; numbering=none]');
+    expect(project(mark(source)).markdown).toContain(
+      '1\\. [numberingOrigin=original; numbering=none]',
+    );
   });
 
   it('keeps an unknown counter diagnostic and the raw extension', () => {
