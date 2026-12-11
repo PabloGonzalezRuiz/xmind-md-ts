@@ -17,6 +17,16 @@ const obj = (v: unknown): v is NativeJsonObject =>
 const records = (v: unknown): NativeJsonObject[] => (Array.isArray(v) ? v.filter(obj) : []);
 const prefix =
   /^((?:\d+(?:\.\d+)*[.)]|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][.)]|[IVXLCDMivxlcdm]+[.)]|[•◦▪‣–—]))\s+(?=\S)/u;
+// An isolated original label is literal, not a native counter. Keep leaves
+// diagnostic until the consumer can represent them without losing provenance.
+const isolatedOriginal = (title: string): boolean => {
+  if (/^(?:\d+(?:\.\d+)*[.)]|\d+\.[ªº]|[A-Za-z][.)])$/u.test(title)) return true;
+  const roman = /^([IVXLCDM]+)[.)]$/i.exec(title)?.[1];
+  if (!roman || (roman !== roman.toUpperCase() && roman !== roman.toLowerCase())) return false;
+  return /^(?=[MDCLXVI])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$/u.test(
+    roman.toUpperCase(),
+  );
+};
 const numberExtension = (topic: NativeJsonObject) =>
   records(topic.extensions).find((e) => e.provider === 'org.xmind.ui.numbering');
 
@@ -86,6 +96,9 @@ export function projectNativeEnumerationTreeTable(
     numbering: numberExtension(n.raw),
   }));
   const diagnostics: NativeEnumerationProjection['diagnostics'] = [];
+  const parents = new Set(
+    nodes.flatMap((n) => (n.parentIndex === null ? [] : [sheet.topics[n.parentIndex]?.id])),
+  );
   const counters = new Map<string, number>();
   const paths = new Map<string, string>();
   const markdown = topics
@@ -111,7 +124,7 @@ export function projectNativeEnumerationTreeTable(
         if (t.original) {
           attrs.push('numberingOrigin=original', 'numbering=none');
           displayTitle = `${value}. ${t.title}`;
-          if (prefix.test(t.title))
+          if (prefix.test(t.title) || isolatedOriginal(t.title))
             diagnostics.push({ id: t.id, code: 'ENUM_MARKER_COUNTER_CONFLICT' });
         } else {
           attrs.push('numbering=arabic');
@@ -121,7 +134,11 @@ export function projectNativeEnumerationTreeTable(
       } else {
         if (t.original) {
           attrs.push('numberingOrigin=original', 'numbering=none');
-          if (!prefix.test(t.title)) diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
+          if (
+            !prefix.test(t.title) &&
+            !(isolatedOriginal(t.title) && !t.numbering && parents.has(t.id))
+          )
+            diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
         } else attrs.push('numbering=none');
         if (t.numbering) diagnostics.push({ id: t.id, code: 'ENUM_NATIVE_UNMAPPED' });
       }
@@ -138,7 +155,7 @@ export function projectNativeEnumerationTreeTable(
             .replaceAll('&', '&amp;')
             .replace(/[\\[\]*_<>~`]/g, '\\$&')
             .replace(/^([+#-])(?=\s)/, '\\$1')
-            .replace(/^(\d+)([.)])(?=\s)/, '$1\\$2'),
+            .replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2'),
         )
         .join('<br />');
       return `${'  '.repeat(level)}- ${title} [${attrs.join('; ')}]`;
@@ -169,7 +186,11 @@ export function applyNativeOriginalEnumeration(
     throw Error('ENUM_SCOPE');
   if (
     expected.topics.some(
-      (t) => requested.has(t.id) && !t.original && t.numbering && prefix.test(t.title),
+      (t) =>
+        requested.has(t.id) &&
+        !t.original &&
+        t.numbering &&
+        (prefix.test(t.title) || isolatedOriginal(t.title)),
     )
   )
     throw Error('ENUM_COUNTER_CONFLICT');
