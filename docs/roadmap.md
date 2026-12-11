@@ -1,3 +1,7 @@
+## HYBRID-EDIT-01 — Objetivo posterior a PMD-AI (2026-12-11)
+
+[Contrato arquitectónico permanente](hybrid-edit-01.md): edición bidireccional Wiki ↔ XMind por ramas, punto de entrada ligado a navegación y revisión base, identidades persistentes, exportación recursiva, importación diferencial con altas y cambios de topología, conflictos a tres bandas y reversión. Estado: planificado; iniciar solo después de estabilizar PMD-AI y sus controles, sin adelantar implementación ni modificar el pin, contenido aprobado o publicación. TCL es dispositivo prioritario de aceptación visual de TreeTable y del circuito de estudio; no extrapolar aceptación física. No altera las restricciones vigentes de seguridad ni de integración.
+
 # Hoja de ruta
 
 ## Dirección vigente · TS-CORE · 02-12-2026
