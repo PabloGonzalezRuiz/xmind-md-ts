@@ -126,20 +126,26 @@ export function projectNativeDescriptiveTreeTable(
   };
 }
 
-/** Apply only descriptive metadata to bound existing cells; other edits fail closed. */
+/** Legacy profile is retained for existing callers; new exports use preserveAppearance. */
+export interface NativeDescriptiveWriteOptions extends NativeReadOptions {
+  preserveAppearance?: boolean;
+}
+
+/** Apply descriptive metadata to bound existing cells; other edits fail closed. */
 export function applyNativeDescriptiveTreeTable(
   input: Uint8Array,
   transport: DescriptiveTreeTableProjection,
   markdown: string,
   markerPng: Uint8Array = descriptiveMarkerPng(),
-  options: NativeReadOptions = {},
+  options: NativeDescriptiveWriteOptions = {},
 ): Uint8Array {
+  const { preserveAppearance, ...readOptions } = options;
   if (digest(markerPng) !== DESCRIPTIVE_MARKER_SHA256) throw new Error('DESCRIPTIVE_RESOURCE');
   const expected = projectNativeDescriptiveTreeTable(
     input,
     transport.sheetId,
     transport.rootId,
-    options,
+    readOptions,
   );
   if (
     expected.archiveSha256 !== transport.archiveSha256 ||
@@ -168,7 +174,7 @@ export function applyNativeDescriptiveTreeTable(
     before.some((x, i) => x.base !== after[i]!.base || x.rest !== after[i]!.rest)
   )
     throw new Error('DESCRIPTIVE_SCOPE');
-  const doc = readNativeXMind(input, options);
+  const doc = readNativeXMind(input, readOptions);
   const { sheet, nodes } = table(doc, transport.sheetId, transport.rootId);
   const entries = new Map(doc.entries.map((e) => [e.name, e.sha256]));
   const ids = nativeDescriptiveMarkerIds(sheet, entries);
@@ -195,14 +201,16 @@ export function applyNativeDescriptiveTreeTable(
     if (!marked && !previous) continue;
     if (marked) {
       node.raw.markers = [...other, previous ?? { markerId: ids[0]! }];
-      const style = obj(node.raw.style) ? node.raw.style : {};
-      node.raw.style = {
-        id: typeof style.id === 'string' ? style.id : crypto.randomUUID(),
-        properties: { ...profile },
-      };
-      node.raw.title = text(node.title!).split(' ').join('\n');
-      delete node.raw.attributedTitle;
-      delete node.raw.customWidth;
+      if (!preserveAppearance) {
+        const style = obj(node.raw.style) ? node.raw.style : {};
+        node.raw.style = {
+          id: typeof style.id === 'string' ? style.id : crypto.randomUUID(),
+          properties: { ...profile },
+        };
+        node.raw.title = text(node.title!).split(' ').join('\n');
+        delete node.raw.attributedTitle;
+        delete node.raw.customWidth;
+      }
     } else {
       if (other.length) node.raw.markers = other;
       else delete node.raw.markers;
@@ -234,7 +242,7 @@ export function applyNativeDescriptiveTreeTable(
     output,
     transport.sheetId,
     transport.rootId,
-    options,
+    readOptions,
   );
   if (
     reread.topicIds.some((id, i) => id !== transport.topicIds[i]) ||
@@ -242,4 +250,17 @@ export function applyNativeDescriptiveTreeTable(
   )
     throw new Error('DESCRIPTIVE_ROUNDTRIP');
   return output;
+}
+
+/** Apply descriptive markers only, preserving all caller-supplied appearance and titles. */
+export function applyNativeDescriptiveMetadata(
+  input: Uint8Array,
+  transport: DescriptiveTreeTableProjection,
+  markdown: string,
+  options: NativeReadOptions = {},
+): Uint8Array {
+  return applyNativeDescriptiveTreeTable(input, transport, markdown, descriptiveMarkerPng(), {
+    ...options,
+    preserveAppearance: true,
+  });
 }

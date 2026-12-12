@@ -81,8 +81,12 @@ export {
   descriptiveMarkerPng,
   projectNativeDescriptiveTreeTable,
   applyNativeDescriptiveTreeTable,
+  applyNativeDescriptiveMetadata,
 } from './adapters/xmind/native-descriptive.js';
-export type { DescriptiveTreeTableProjection } from './adapters/xmind/native-descriptive.js';
+export type {
+  DescriptiveTreeTableProjection,
+  NativeDescriptiveWriteOptions,
+} from './adapters/xmind/native-descriptive.js';
 export {
   ORIGINAL_ENUMERATION_MARKER_SHA256,
   originalEnumerationMarkerPng,
