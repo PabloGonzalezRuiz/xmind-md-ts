@@ -84,7 +84,7 @@ export function createNativeTreeTable(
     }
   }
   const pmdSha256 = bytesToHex(sha256(strToU8(request.pmd)));
-  let archive = zipSync({
+  let archive: Uint8Array = zipSync({
     'content.json': strToU8(
       JSON.stringify([
         {
