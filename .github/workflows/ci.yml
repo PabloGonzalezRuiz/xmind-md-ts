@@ -34,6 +34,10 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Diagnose numeric literal test formatting
+        if: github.head_ref == 'test/pmd-ai-num-literal-02' || github.ref == 'refs/heads/test/pmd-ai-num-literal-02'
+        run: npx --no-install prettier test/native-number-literal.test.ts
+
       - name: Check formatting
         run: npm run format:check
 
