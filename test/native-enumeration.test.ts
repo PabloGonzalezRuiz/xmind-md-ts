@@ -103,3 +103,49 @@ describe('Native original enumeration', () => {
     );
   });
 });
+
+describe('Invisible structural original enumeration', () => {
+  it('roundtrips standalone Arabic, alphabetic and Roman cells without markers', () => {
+    const titles = ['1.', 'a)', 'IV.', '1.2.'];
+    const input = zipSync({
+      'content.json': strToU8(
+        JSON.stringify([
+          {
+            id: 's',
+            rootTopic: {
+              id: 'r',
+              title: 'Artículo',
+              structureClass: 'org.xmind.ui.treetable.toptitle',
+              children: {
+                attached: titles.map((title, i) => ({
+                  id: String(i),
+                  title,
+                  style: { id: 'style-' + i, properties: { 'svg:fill': '#263544' } },
+                  children: { attached: [{ id: 'child-' + i, title: 'Texto' }] },
+                })),
+              },
+            },
+          },
+        ]),
+      ),
+    });
+    const before = projectNativeEnumerationTreeTable(input, 's', 'r');
+    const ids = titles.map((_, i) => String(i));
+    const output = applyNativeOriginalEnumeration(input, before, ids);
+    const after = projectNativeEnumerationTreeTable(output, 's', 'r');
+    expect(after.diagnostics).toEqual([]);
+    expect(after.topics.filter((t) => t.original).map((t) => t.title)).toEqual(titles);
+    const doc = readNativeXMind(output);
+    expect(doc.entries.some((e) => e.sha256 === ORIGINAL_ENUMERATION_MARKER_SHA256)).toBe(false);
+    for (const id of ids) {
+      const node = doc.sheets[0]!.topics.find((t) => t.id === id)!;
+      expect(node.raw.markers).toBeUndefined();
+      expect(node.raw.style).toEqual(
+        readNativeXMind(input).sheets[0]!.topics.find((t) => t.id === id)!.raw.style,
+      );
+    }
+    expect(applyNativeOriginalEnumeration(output, after, ids)).toEqual(output);
+    const removed = applyNativeOriginalEnumeration(output, after, []);
+    expect(projectNativeEnumerationTreeTable(removed, 's', 'r').markdown).toEqual(before.markdown);
+  });
+});
