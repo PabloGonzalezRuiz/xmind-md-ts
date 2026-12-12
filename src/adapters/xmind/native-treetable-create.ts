@@ -8,8 +8,7 @@ import {
   projectNativeDescriptiveTreeTable,
 } from './native-descriptive.js';
 
-const structuralNumber =
-  /^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u;
+const structuralNumber = /^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u;
 
 export interface NativeTreeTableCell {
   id: string;
@@ -116,7 +115,9 @@ export function createNativeTreeTable(
     const markdown = projection.markdown
       .split('\n')
       .map((line, i) =>
-        descriptors.has(projection.topicIds[i]!) ? line.replace(/\]$/, '; descriptive=true]') : line,
+        descriptors.has(projection.topicIds[i]!)
+          ? line.replace(/\]$/, '; descriptive=true]')
+          : line,
       )
       .join('\n');
     archive = applyNativeDescriptiveMetadata(archive, projection, markdown, options);
