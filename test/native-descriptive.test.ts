@@ -109,7 +109,10 @@ describe('XM-BASELINE-01 metadata-only writer', () => {
     };
     node.customWidth = 250;
     node.extensions = [
-      { provider: 'org.astroxmind.pmd.numbering', content: { origin: 'original', layout: 'structural' } },
+      {
+        provider: 'org.astroxmind.pmd.numbering',
+        content: { origin: 'original', layout: 'structural' },
+      },
     ];
     const input = zipSync(
       Object.fromEntries(
