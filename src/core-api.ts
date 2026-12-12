@@ -170,3 +170,9 @@ export type {
   PmdCandidateValidationResult,
   PmdCandidateDiagnostic,
 } from './pmd/index.js';
+
+export { createNativeTreeTable } from './adapters/xmind/native-treetable-create.js';
+export type {
+  NativeTreeTableCell,
+  NativeTreeTableCreation,
+} from './adapters/xmind/native-treetable-create.js';
