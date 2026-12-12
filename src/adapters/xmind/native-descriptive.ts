@@ -139,12 +139,13 @@ export function applyNativeDescriptiveTreeTable(
   markerPng: Uint8Array = descriptiveMarkerPng(),
   options: NativeDescriptiveWriteOptions = {},
 ): Uint8Array {
+  const { preserveAppearance, ...readOptions } = options;
   if (digest(markerPng) !== DESCRIPTIVE_MARKER_SHA256) throw new Error('DESCRIPTIVE_RESOURCE');
   const expected = projectNativeDescriptiveTreeTable(
     input,
     transport.sheetId,
     transport.rootId,
-    options,
+    readOptions,
   );
   if (
     expected.archiveSha256 !== transport.archiveSha256 ||
@@ -173,7 +174,7 @@ export function applyNativeDescriptiveTreeTable(
     before.some((x, i) => x.base !== after[i]!.base || x.rest !== after[i]!.rest)
   )
     throw new Error('DESCRIPTIVE_SCOPE');
-  const doc = readNativeXMind(input, options);
+  const doc = readNativeXMind(input, readOptions);
   const { sheet, nodes } = table(doc, transport.sheetId, transport.rootId);
   const entries = new Map(doc.entries.map((e) => [e.name, e.sha256]));
   const ids = nativeDescriptiveMarkerIds(sheet, entries);
@@ -200,7 +201,7 @@ export function applyNativeDescriptiveTreeTable(
     if (!marked && !previous) continue;
     if (marked) {
       node.raw.markers = [...other, previous ?? { markerId: ids[0]! }];
-      if (!options.preserveAppearance) {
+      if (!preserveAppearance) {
         const style = obj(node.raw.style) ? node.raw.style : {};
         node.raw.style = {
           id: typeof style.id === 'string' ? style.id : crypto.randomUUID(),
@@ -241,7 +242,7 @@ export function applyNativeDescriptiveTreeTable(
     output,
     transport.sheetId,
     transport.rootId,
-    options,
+    readOptions,
   );
   if (
     reread.topicIds.some((id, i) => id !== transport.topicIds[i]) ||
