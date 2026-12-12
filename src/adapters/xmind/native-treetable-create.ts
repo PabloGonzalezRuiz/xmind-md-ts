@@ -61,7 +61,9 @@ export function createNativeTreeTable(
       node.style = { id: cell.style.id, properties: { ...cell.style.properties } };
     }
     if (cell.numbering === 'original-structural') {
-      if (!/^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u.test(cell.title.trim()))
+      if (
+        !/^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u.test(cell.title.trim())
+      )
         throw Error('NATIVE_CREATE_NUMBER');
       node.extensions = [
         {
@@ -70,7 +72,9 @@ export function createNativeTreeTable(
         },
       ];
     } else if (cell.numbering === 'editorial-arabic') {
-      node.extensions = [{ provider: 'org.xmind.ui.numbering', content: { pattern: 'numeral-arabic' } }];
+      node.extensions = [
+        { provider: 'org.xmind.ui.numbering', content: { pattern: 'numeral-arabic' } },
+      ];
     }
     if (cell.descriptive) descriptors.add(cell.id);
     nodes.set(cell.id, node);
