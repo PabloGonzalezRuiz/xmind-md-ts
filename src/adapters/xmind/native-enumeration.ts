@@ -18,8 +18,7 @@ const records = (v: unknown): NativeJsonObject[] => (Array.isArray(v) ? v.filter
 const prefix =
   /^((?:\d+(?:\.\d+)*[.)]|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][.)]|[IVXLCDMivxlcdm]+[.)]|[•◦▪‣–—]))\s+(?=\S)/u;
 const structuralProvider = 'org.astroxmind.pmd.numbering';
-const structuralPrefix =
-  /^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u;
+const structuralPrefix = /^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u;
 const structuralOriginal = (topic: NativeJsonObject) =>
   records(topic.extensions).some(
     (e) =>
@@ -220,7 +219,9 @@ export function applyNativeOriginalEnumeration(
     const wanted = requested.has(node.id!);
     const structural = structuralPrefix.test(node.title!.trim());
     if (structural || structuralOriginal(node.raw)) {
-      const extensions = records(node.raw.extensions).filter((e) => e.provider !== structuralProvider);
+      const extensions = records(node.raw.extensions).filter(
+        (e) => e.provider !== structuralProvider,
+      );
       if (wanted && structural)
         extensions.push({
           provider: structuralProvider,
