@@ -17,6 +17,16 @@ const obj = (v: unknown): v is NativeJsonObject =>
 const records = (v: unknown): NativeJsonObject[] => (Array.isArray(v) ? v.filter(obj) : []);
 const prefix =
   /^((?:\d+(?:\.\d+)*[.)]|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][.)]|[IVXLCDMivxlcdm]+[.)]|[•◦▪‣–—]))\s+(?=\S)/u;
+const structuralProvider = 'org.astroxmind.pmd.numbering';
+const structuralPrefix = /^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u;
+const structuralOriginal = (topic: NativeJsonObject) =>
+  records(topic.extensions).some(
+    (e) =>
+      e.provider === structuralProvider &&
+      obj(e.content) &&
+      e.content.origin === 'original' &&
+      e.content.layout === 'structural',
+  );
 const numberExtension = (topic: NativeJsonObject) =>
   records(topic.extensions).find((e) => e.provider === 'org.xmind.ui.numbering');
 
@@ -81,7 +91,9 @@ export function projectNativeEnumerationTreeTable(
   const topics = nodes.map((n) => ({
     id: n.id!,
     title: n.title!,
-    original: records(n.raw.markers).some((m) => ids.includes(String(m.markerId))),
+    original:
+      structuralOriginal(n.raw) ||
+      records(n.raw.markers).some((m) => ids.includes(String(m.markerId))),
     descriptive: records(n.raw.markers).some((m) => descriptiveIds.includes(String(m.markerId))),
     numbering: numberExtension(n.raw),
   }));
@@ -121,7 +133,8 @@ export function projectNativeEnumerationTreeTable(
       } else {
         if (t.original) {
           attrs.push('numberingOrigin=original', 'numbering=none');
-          if (!prefix.test(t.title)) diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
+          if (!prefix.test(t.title) && !structuralPrefix.test(t.title.trim()))
+            diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
         } else attrs.push('numbering=none');
         if (t.numbering) diagnostics.push({ id: t.id, code: 'ENUM_NATIVE_UNMAPPED' });
       }
@@ -138,7 +151,7 @@ export function projectNativeEnumerationTreeTable(
             .replaceAll('&', '&amp;')
             .replace(/[\\[\]*_<>~`]/g, '\\$&')
             .replace(/^([+#-])(?=\s)/, '\\$1')
-            .replace(/^(\d+)([.)])(?=\s)/, '$1\\$2'),
+            .replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2'),
         )
         .join('<br />');
       return `${'  '.repeat(level)}- ${title} [${attrs.join('; ')}]`;
@@ -178,7 +191,9 @@ export function applyNativeOriginalEnumeration(
   const { sheet, nodes } = getTable(doc, projection.sheetId, projection.rootId);
   const hashes = new Map(doc.entries.map((e) => [e.name, e.sha256]));
   const ids = markedIds(sheet, hashes);
-  const create = originalTopicIds.length > 0 && !ids.length;
+  const create =
+    expected.topics.some((t) => requested.has(t.id) && !structuralPrefix.test(t.title.trim())) &&
+    !ids.length;
   if (create) {
     if (
       hashes.has(markerResource) &&
@@ -202,8 +217,22 @@ export function applyNativeOriginalEnumeration(
     if (!Array.isArray(existing)) throw Error('ENUM_MARKERS');
     const previous = existing.find((m) => obj(m) && ids.includes(String(m.markerId)));
     const wanted = requested.has(node.id!);
-    if (Boolean(previous) === wanted) continue;
-    if (wanted) node.raw.markers = [...existing, { markerId: ids[0]! }];
+    const structural = structuralPrefix.test(node.title!.trim());
+    if (structural || structuralOriginal(node.raw)) {
+      const extensions = records(node.raw.extensions).filter(
+        (e) => e.provider !== structuralProvider,
+      );
+      if (wanted && structural)
+        extensions.push({
+          provider: structuralProvider,
+          content: { origin: 'original', layout: 'structural' },
+        });
+      if (extensions.length) node.raw.extensions = extensions;
+      else delete node.raw.extensions;
+    }
+    const visual = wanted && !structural;
+    if (Boolean(previous) === visual) continue;
+    if (visual) node.raw.markers = [...existing, { markerId: ids[0]! }];
     else {
       const remaining = existing.filter((m) => !obj(m) || !ids.includes(String(m.markerId)));
       if (remaining.length) node.raw.markers = remaining;
