@@ -80,10 +80,13 @@ describe('PMD-AI-NUM-LITERAL-02', () => {
     ]);
   });
 
-  it.each(['1.', 'IV.', 'a)', '1.º'])('blocks adding an original marker to a counter %s', (title) => {
-    const source = fixture(title, true, 'numeral-arabic');
-    expect(() => mark(source)).toThrow('ENUM_COUNTER_CONFLICT');
-  });
+  it.each(['1.', 'IV.', 'a)', '1.º'])(
+    'blocks adding an original marker to a counter %s',
+    (title) => {
+      const source = fixture(title, true, 'numeral-arabic');
+      expect(() => mark(source)).toThrow('ENUM_COUNTER_CONFLICT');
+    },
+  );
 
   it('escapes a bare Arabic list delimiter and leaves ordinary unmarked labels unmarked', () => {
     const source = fixture('1.', true);
