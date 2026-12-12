@@ -7,3 +7,11 @@ A marked original isolated title with attached descendants and no native counter
 
 ## Tests
 New test/native-number-literal.test.ts covers positive branches, ambiguity, leaves, writer conflicts, delimiter escaping, unknown extensions, existing mapped counter and exact unchanged bound restoration. Existing suite remains unchanged. Full repository CI on Linux and Windows includes formatting, lint, version, generated types, typecheck, tests, build, browser and package checks; audit separate. Results pending; no claim of success until logs. No merge or AstroXmind pin change. Desktop acceptance not addressed here.
+
+## Incidencias verificadas de CI
+
+- CI 48901430428 (1dcb46db): Linux y Windows detenidos en Prettier del nuevo test, suite no alcanzada. Auditoría ejecutada: 2 moderadas, 0 altas/críticas/bajas.
+- CI 48901704598 (610dd0c): mismo fallo de formato y mismos resultados de auditoría.
+- CI 48902671376 (550eebad): diagnóstico temporal imprime salida exacta de Prettier en job Linux 150397433062; ambos sistemas mantienen puerta de formato. Salida recuperada y aplicada íntegramente en d340b2b9; comprobada equivalencia salvo espacios y coma final de llamada. Workflow restaurado en 8432d72f, blob original 9385dd0d841d00de1f672d3d076966bb2fa4d35a. Ninguna aserción modificada.
+- Riesgo de dependencias confirmado en los dos primeros CI: xmind (directa) y uuid <11.1.1 (transitiva), GHSA-w5hq-g745-h8pq. npm propone cambio mayor a xmind 0.5.0; no aplicar automáticamente. Auditar aparte. El éxito del job auditor significa generación de informe, no ausencia de vulnerabilidades.
+- Pendiente certificar nueva ejecución íntegra Linux/Windows y resultados funcionales. No merge ni cambio de pin.
