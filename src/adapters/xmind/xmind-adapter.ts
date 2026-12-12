@@ -411,7 +411,10 @@ export async function exportXMindFile(
   const sheets = JSON.parse(strFromU8(archive['content.json']!));
   for (const sheet of sheets) {
     if (!sheet.theme?.map?.properties) {
-      throw new XMindExportError('El SDK no ha generado las propiedades del fondo nativo.', diagnostics);
+      throw new XMindExportError(
+        'El SDK no ha generado las propiedades del fondo nativo.',
+        diagnostics,
+      );
     }
     sheet.theme.map.properties['svg:fill'] = '#000000';
   }
