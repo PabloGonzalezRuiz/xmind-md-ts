@@ -62,7 +62,9 @@ export function createNativeTreeTable(
     }
     if (cell.numbering === 'original-structural') {
       if (
-        !/^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u.test(cell.title.trim())
+        !/^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u.test(
+          cell.title.trim(),
+        )
       )
         throw Error('NATIVE_CREATE_NUMBER');
       node.extensions = [
