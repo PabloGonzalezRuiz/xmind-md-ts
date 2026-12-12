@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 
 import type { ContentBlock, IrDocument, Topic as IrTopic } from '../../../spec/ir-v1.types.js';
 
@@ -405,7 +406,18 @@ export async function exportXMindFile(
     throw new XMindExportError('El SDK no ha podido guardar el paquete XMind.', diagnostics);
   }
 
-  return { outputPath: join(outputDirectory, `${filename}.xmind`), diagnostics, features };
+  const savedPath = join(outputDirectory, `${filename}.xmind`);
+  const archive = unzipSync(await readFile(savedPath));
+  const sheets = JSON.parse(strFromU8(archive['content.json']!));
+  for (const sheet of sheets) {
+    if (!sheet.theme?.map?.properties) {
+      throw new XMindExportError('El SDK no ha generado las propiedades del fondo nativo.', diagnostics);
+    }
+    sheet.theme.map.properties['svg:fill'] = '#000000';
+  }
+  archive['content.json'] = strToU8(JSON.stringify(sheets));
+  await writeFile(savedPath, zipSync(archive));
+  return { outputPath: savedPath, diagnostics, features };
 }
 
 export class XMindExportError extends Error {
