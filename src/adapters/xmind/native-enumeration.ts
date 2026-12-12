@@ -93,7 +93,8 @@ export function projectNativeEnumerationTreeTable(
     id: n.id!,
     title: n.title!,
     original:
-      structuralOriginal(n.raw) || records(n.raw.markers).some((m) => ids.includes(String(m.markerId))),
+      structuralOriginal(n.raw) ||
+      records(n.raw.markers).some((m) => ids.includes(String(m.markerId))),
     descriptive: records(n.raw.markers).some((m) => descriptiveIds.includes(String(m.markerId))),
     numbering: numberExtension(n.raw),
   }));
@@ -133,7 +134,8 @@ export function projectNativeEnumerationTreeTable(
       } else {
         if (t.original) {
           attrs.push('numberingOrigin=original', 'numbering=none');
-          if (!prefix.test(t.title) && !structuralPrefix.test(t.title.trim())) diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
+          if (!prefix.test(t.title) && !structuralPrefix.test(t.title.trim()))
+            diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
         } else attrs.push('numbering=none');
         if (t.numbering) diagnostics.push({ id: t.id, code: 'ENUM_NATIVE_UNMAPPED' });
       }
@@ -150,7 +152,7 @@ export function projectNativeEnumerationTreeTable(
             .replaceAll('&', '&amp;')
             .replace(/[\\[\]*_<>~`]/g, '\\$&')
             .replace(/^([+#-])(?=\s)/, '\\$1')
-            .replace(/^(\d+)([.)])(?=\s)/, '$1\\$2'),
+            .replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2'),
         )
         .join('<br />');
       return `${'  '.repeat(level)}- ${title} [${attrs.join('; ')}]`;
