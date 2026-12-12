@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { strFromU8, unzipSync } from 'fflate';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -24,6 +25,11 @@ describe('XMind adapter', () => {
 
     const bytes = await readFile(result.outputPath);
     expect(bytes.subarray(0, 2).toString()).toBe('PK');
+    const archive = unzipSync(bytes);
+    const sheets = JSON.parse(strFromU8(archive['content.json']!));
+    expect(sheets[0].theme.map.properties['svg:fill']).toBe('#000000');
+    expect(sheets[0].rootTopic.title).toBe('Mapa');
+    expect(sheets[0].rootTopic.children.attached[0].title).toBe('Rama');
     expect(result.features.topics).toBe(3);
     expect(result.features.notes).toBe(1);
   });
