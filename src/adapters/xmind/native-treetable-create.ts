@@ -7,8 +7,7 @@ import {
   applyNativeDescriptiveMetadata,
   projectNativeDescriptiveTreeTable,
 } from './native-descriptive.js';
-
-const structuralNumber = /^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u;
+import { isStructuralNumber } from './native-enumeration.js';
 
 export interface NativeTreeTableCell {
   id: string;
@@ -63,7 +62,7 @@ export function createNativeTreeTable(
       node.style = { id: cell.style.id, properties: { ...cell.style.properties } };
     }
     if (cell.numbering === 'original-structural') {
-      if (!structuralNumber.test(cell.title.trim())) throw Error('NATIVE_CREATE_NUMBER');
+      if (!isStructuralNumber(cell.title)) throw Error('NATIVE_CREATE_NUMBER');
       node.extensions = [
         {
           provider: 'org.astroxmind.pmd.numbering',
