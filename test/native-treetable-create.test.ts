@@ -42,6 +42,28 @@ const request: NativeTreeTableCreation = {
 };
 
 describe('XM-CORE-02 portable creation', () => {
+  it.each(['1.º', '1.ª', '12.º', '12.ª'])('preserves isolated ordinal %s', (title) => {
+    const bytes = createNativeTreeTable({
+      ...request,
+      pmd: request.pmd.replace('1\\.', title),
+      cells: request.cells.map((cell) => (cell.id === 'number' ? { ...cell, title } : cell)),
+    });
+    const projection = projectNativeEnumerationTreeTable(bytes, 'sheet', 'root');
+    expect(projection.topics[1]).toMatchObject({ id: 'number', title, original: true });
+    expect(projection.diagnostics).toEqual([]);
+    expect(readNativeXMind(bytes).sheets[0]!.topics[1]!.raw.markers).toBeUndefined();
+  });
+  it.each(['0.º', '01.º', '1º', '1.°', '1.º texto', '1.ª.'])(
+    'rejects invalid ordinal %s',
+    (title) => {
+      expect(() =>
+        createNativeTreeTable({
+          ...request,
+          cells: [request.cells[0]!, { ...request.cells[1]!, title }],
+        }),
+      ).toThrow('NATIVE_CREATE_NUMBER');
+    },
+  );
   it('creates a baseline-compatible archive with exact styles, semantics and PMD hash', () => {
     const bytes = createNativeTreeTable(request);
     const doc = readNativeXMind(bytes);

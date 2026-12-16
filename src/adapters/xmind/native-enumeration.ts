@@ -18,7 +18,10 @@ const records = (v: unknown): NativeJsonObject[] => (Array.isArray(v) ? v.filter
 const prefix =
   /^((?:\d+(?:\.\d+)*[.)]|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][.)]|[IVXLCDMivxlcdm]+[.)]|[•◦▪‣–—]))\s+(?=\S)/u;
 const structuralProvider = 'org.astroxmind.pmd.numbering';
-const structuralPrefix = /^(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)]$/u;
+export const isStructuralNumber = (title: string) =>
+  /^(?:[1-9]\d*\.[ºª]|(?:\d+(?:\.\d+)*|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|[IVXLCDMivxlcdm]+)[.)])$/u.test(
+    title.trim(),
+  );
 const structuralOriginal = (topic: NativeJsonObject) =>
   records(topic.extensions).some(
     (e) =>
@@ -133,7 +136,7 @@ export function projectNativeEnumerationTreeTable(
       } else {
         if (t.original) {
           attrs.push('numberingOrigin=original', 'numbering=none');
-          if (!prefix.test(t.title) && !structuralPrefix.test(t.title.trim()))
+          if (!prefix.test(t.title) && !isStructuralNumber(t.title))
             diagnostics.push({ id: t.id, code: 'ENUM_AMBIGUOUS_PREFIX' });
         } else attrs.push('numbering=none');
         if (t.numbering) diagnostics.push({ id: t.id, code: 'ENUM_NATIVE_UNMAPPED' });
@@ -192,8 +195,7 @@ export function applyNativeOriginalEnumeration(
   const hashes = new Map(doc.entries.map((e) => [e.name, e.sha256]));
   const ids = markedIds(sheet, hashes);
   const create =
-    expected.topics.some((t) => requested.has(t.id) && !structuralPrefix.test(t.title.trim())) &&
-    !ids.length;
+    expected.topics.some((t) => requested.has(t.id) && !isStructuralNumber(t.title)) && !ids.length;
   if (create) {
     if (
       hashes.has(markerResource) &&
@@ -217,7 +219,7 @@ export function applyNativeOriginalEnumeration(
     if (!Array.isArray(existing)) throw Error('ENUM_MARKERS');
     const previous = existing.find((m) => obj(m) && ids.includes(String(m.markerId)));
     const wanted = requested.has(node.id!);
-    const structural = structuralPrefix.test(node.title!.trim());
+    const structural = isStructuralNumber(node.title!);
     if (structural || structuralOriginal(node.raw)) {
       const extensions = records(node.raw.extensions).filter(
         (e) => e.provider !== structuralProvider,
